@@ -1,5 +1,13 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
 (() => {
   "use strict";
+
+  const SUPABASE_URL = "https://zxxpouxrqfnvigztxdwx.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_RyvH_c6PGlBIK6WXtGVXtQ_VF9mmKEb";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
 
   const $ = (selector) => document.querySelector(selector);
   const screens = ["#title-screen", "#lobby-screen", "#game-screen"];
@@ -11,88 +19,225 @@
   };
 
   let room = null;
+  let currentUser = null;
+  let roomChannel = null;
   let currentLocation = "エントランスホール";
   let logEntries = [];
   let startedAt = null;
+  let busy = false;
 
   function showScreen(id) {
     screens.forEach((selector) => $(selector).classList.toggle("hidden", selector !== id));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function makeCode() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[char]);
+  }
+
+  function setBusy(value) {
+    busy = value;
+    ["#create-room", "#join-room", "#leave-room"].forEach(selector => {
+      const element = $(selector);
+      if (element) element.disabled = value || (selector === "#leave-room" && !room);
+    });
+    $("#lobby-message").textContent = value ? "サーバーに接続しています..." : $("#lobby-message").textContent;
+  }
+
+  async function ensureAuth() {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (sessionData.session?.user) {
+      currentUser = sessionData.session.user;
+      return currentUser;
+    }
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) {
+      if (/anonymous|disabled|signup/i.test(error.message)) {
+        throw new Error("匿名ログインが無効です。Supabase Dashboard の Authentication → Sign In / Providers → Anonymous Sign-Ins を有効にしてください。");
+      }
+      throw error;
+    }
+    currentUser = data.user;
+    return currentUser;
   }
 
   function renderLobby() {
     const slots = $("#player-slots");
     $("#room-code").textContent = room ? room.code : "--------";
     $("#player-count").textContent = room ? room.players.length + " / 4" : "0 / 4";
-    $("#add-preview-player").disabled = !room || room.players.length >= 4;
-    $("#start-game").disabled = !room || room.players.length !== 4;
+    $("#leave-room").disabled = !room || busy;
+    $("#start-game").disabled = true;
+
     if (!room) {
-      slots.innerHTML = '<div class="empty-state"><span>＋</span><p>ルームを作成すると<br>プレイヤーが表示されます。</p></div>';
-      $("#lobby-message").textContent = "ルームを作成して準備を始めてください。";
+      slots.innerHTML = '<div class="empty-state"><span>＋</span><p>ルームを作成するか<br>コードで参加してください。</p></div>';
       return;
     }
-    slots.innerHTML = room.players.map((player, index) => {
-      return '<div class="player-slot"><span class="slot-avatar">＋</span><div class="slot-info"><strong>' + escapeHTML(player.name) + '</strong><small>参加待機中</small></div>' + (index === 0 ? '<span class="slot-host">HOST</span>' : "") + '</div>';
+
+    slots.innerHTML = [1, 2, 3, 4].map(seat => {
+      const player = room.players.find(item => item.seat === seat);
+      if (!player) {
+        return '<div class="player-slot empty-player"><span class="slot-avatar">' + seat + '</span><div class="slot-info"><strong>参加待機中</strong><small>空席</small></div></div>';
+      }
+      const isMe = player.user_id === currentUser?.id;
+      const isHost = player.user_id === room.hostUserId;
+      return '<div class="player-slot"><span class="slot-avatar">' + seat + '</span><div class="slot-info"><strong>' +
+        escapeHTML(player.display_name) + (isMe ? ' <small>(あなた)</small>' : '') +
+        '</strong><small>' + (isHost ? "HOST · " : "") + "参加中</small></div>" +
+        (isHost ? '<span class="slot-host">HOST</span>' : '') + '</div>';
     }).join("");
-    $("#lobby-message").textContent = room.players.length === 4
-      ? "4人が揃いました。ゲーム開始時に役職をランダムで割り当てます。"
-      : "あと " + (4 - room.players.length) + " 人でゲームを開始できます。";
+
+    const count = room.players.length;
+    $("#lobby-message").textContent = count === 4
+      ? "4人が揃いました。役職配布とゲーム開始は次の実装段階です。"
+      : "ルームを共有できます。あと " + (4 - count) + " 人参加できます。";
   }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
-  }
+  async function refreshPlayers() {
+    if (!room) return;
+    const roomId = room.id;
+    const { data, error } = await supabase
+      .from("room_presence")
+      .select("user_id, display_name, seat")
+      .eq("room_id", roomId)
+      .order("seat", { ascending: true });
 
-  function createRoom() {
-    const name = $("#player-name").value.trim() || "Player 1";
-    room = { code: makeCode(), players: [{ name, role: null, isHost: true }] };
+    if (error) throw error;
+    if (!room || room.id !== roomId) return;
+    room.players = data || [];
     renderLobby();
+
+    const { data: ownMembership, error: membershipError } = await supabase
+      .from("room_members")
+      .select("id")
+      .eq("room_id", roomId)
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (membershipError) throw membershipError;
+    if (!ownMembership) {
+      await clearRoomChannel();
+      room = null;
+      renderLobby();
+      $("#lobby-message").textContent = "ホストがルームを終了したか、ルームから退出しました。";
+    }
   }
 
-  function joinRoom() {
+  async function clearRoomChannel() {
+    if (!roomChannel) return;
+    const channel = roomChannel;
+    roomChannel = null;
+    await supabase.removeChannel(channel);
+  }
+
+  async function subscribeRoom() {
+    await clearRoomChannel();
+    if (!room) return;
+
+    const roomId = room.id;
+    roomChannel = supabase
+      .channel("mb4ph-room-" + roomId)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "room_presence",
+        filter: "room_id=eq." + roomId
+      }, () => {
+        refreshPlayers().catch(error => {
+          $("#lobby-message").textContent = "参加者の更新に失敗しました: " + error.message;
+        });
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          refreshPlayers().catch(error => {
+            $("#lobby-message").textContent = "参加者一覧を取得できません: " + error.message;
+          });
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          $("#lobby-message").textContent = "リアルタイム通信が切断されました。ページを再読み込みしてください。";
+        }
+      });
+  }
+
+  async function leaveCurrentRoom() {
+    if (!room) return;
+    const leavingRoom = room;
+    await clearRoomChannel();
+    const { error } = await supabase.rpc("leave_room", { p_room_id: leavingRoom.id });
+    if (error) throw error;
+    room = null;
+    renderLobby();
+    $("#lobby-message").textContent = "ルームを退出しました。";
+  }
+
+  async function createRoom() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await ensureAuth();
+      if (room) await leaveCurrentRoom();
+      const name = ($("#player-name").value.trim() || "Player").slice(0, 16);
+      const { data, error } = await supabase.rpc("create_room", { p_display_name: name });
+      if (error) throw error;
+      const created = Array.isArray(data) ? data[0] : data;
+      if (!created?.room_id || !created?.room_code) throw new Error("ルーム情報を取得できませんでした。");
+      room = {
+        id: created.room_id,
+        code: created.room_code,
+        hostUserId: created.host_user_id,
+        players: [{ user_id: currentUser.id, display_name: name, seat: created.seat }]
+      };
+      renderLobby();
+      await subscribeRoom();
+      $("#lobby-message").textContent = "ルームを作成しました。コードを別端末の参加者へ共有してください。";
+    } catch (error) {
+      $("#lobby-message").textContent = "ルームを作成できません: " + error.message;
+    } finally {
+      setBusy(false);
+      renderLobby();
+    }
+  }
+
+  async function joinRoom() {
+    if (busy) return;
     const code = $("#room-code-input").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{8}$/.test(code)) {
       $("#lobby-message").textContent = "ルームコードは8文字で入力してください。";
       return;
     }
-    // Network room lookup will be connected in a later implementation step.
-    $("#lobby-message").textContent = "通信機能は未接続です。現在はルームコードの形式確認のみ行えます。";
-  }
 
-  function addPreviewPlayer() {
-    if (!room || room.players.length >= 4) return;
-    room.players.push({ name: "Guest " + room.players.length, role: null, isHost: false });
-    renderLobby();
+    setBusy(true);
+    try {
+      await ensureAuth();
+      if (room) await leaveCurrentRoom();
+      const name = ($("#player-name").value.trim() || "Player").slice(0, 16);
+      const { data, error } = await supabase.rpc("join_room", {
+        p_room_code: code,
+        p_display_name: name
+      });
+      if (error) throw error;
+      const joined = Array.isArray(data) ? data[0] : data;
+      if (!joined?.room_id) throw new Error("参加情報を取得できませんでした。");
+      room = {
+        id: joined.room_id,
+        code: joined.room_code,
+        hostUserId: joined.host_user_id,
+        players: [{ user_id: currentUser.id, display_name: name, seat: joined.seat }]
+      };
+      renderLobby();
+      await subscribeRoom();
+      $("#lobby-message").textContent = "ルームに参加しました。参加者一覧を同期しています。";
+    } catch (error) {
+      $("#lobby-message").textContent = "ルームに参加できません: " + error.message;
+    } finally {
+      setBusy(false);
+      renderLobby();
+    }
   }
 
   function startGame() {
-    if (!room || room.players.length !== 4) return;
-    const shuffledRoles = Object.keys(roles);
-    for (let i = shuffledRoles.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffledRoles[i], shuffledRoles[j]] = [shuffledRoles[j], shuffledRoles[i]];
-    }
-    room.players.forEach((player, index) => { player.role = shuffledRoles[index]; });
-    startedAt = Date.now();
-    $("#game-room-code").textContent = room.code;
-    const me = room.players[0];
-    const myRole = roles[me.role];
-    $("#my-role-symbol").textContent = myRole.symbol;
-    $("#my-role-name").textContent = myRole.name;
-    $("#my-team").textContent = myRole.team;
-    $("#my-team").classList.toggle("enemy", me.role === "curse_user");
-    $("#game-player-list").innerHTML = room.players.map((player, index) =>
-      '<div class="game-player"><i></i><strong>' + escapeHTML(player.name) + '</strong><small>' + (index === 0 ? "あなた" : "参加中") + '</small></div>'
-    ).join("");
-    logEntries = [];
-    addLog("調査を開始しました。");
-    showScreen("#game-screen");
-    if (window.Mansion3D) window.Mansion3D.start();
+    $("#lobby-message").textContent = "ゲーム開始と役職配布は次の実装段階で追加します。";
   }
 
   function addLog(message) {
@@ -105,29 +250,35 @@
   }
 
   function performAction(action) {
-    const player = room.players[0];
-    const role = player.role;
+    if (!room) return;
     const messages = {
       report: "管理人への異変報告を記録しました。",
       inspect: currentLocation + "を調査しました。目立った変化はありません。",
       notes: "調査記録を開きました。現在の記録は「" + logEntries.length + "件」です。"
     };
-    if (action === "special") {
-      if (role === "manager") messages.special = "管理人の権限：現在、退出命令を出せる対象はいません。";
-      if (role === "psychic") messages.special = "霊能力者の行動：周囲の気配を確認しました。";
-      if (role === "miko") messages.special = "巫女の行動：器の状態を確認しました。";
-      if (role === "curse_user") messages.special = "呪詛師の行動：この試作版では能力の詳細は未実装です。";
-    }
-    addLog(messages[action] || messages.special || "行動を記録しました。");
+    addLog(messages[action] || "このアクションは次の実装段階で追加します。");
   }
 
   $("#open-lobby").addEventListener("click", () => showScreen("#lobby-screen"));
   $("#back-title").addEventListener("click", () => showScreen("#title-screen"));
   $("#create-room").addEventListener("click", createRoom);
   $("#join-room").addEventListener("click", joinRoom);
-  $("#add-preview-player").addEventListener("click", addPreviewPlayer);
+  $("#leave-room").addEventListener("click", async () => {
+    if (!room || busy) return;
+    setBusy(true);
+    try {
+      await leaveCurrentRoom();
+    } catch (error) {
+      $("#lobby-message").textContent = "退出できません: " + error.message;
+    } finally {
+      setBusy(false);
+      renderLobby();
+    }
+  });
   $("#start-game").addEventListener("click", startGame);
-  $("#room-code-input").addEventListener("input", event => event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  $("#room-code-input").addEventListener("input", event => {
+    event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  });
   $("#copy-code").addEventListener("click", async () => {
     if (!room) return;
     try {
@@ -138,6 +289,7 @@
       $("#lobby-message").textContent = "コード：" + room.code + "（コピーできない場合は手動で控えてください）";
     }
   });
+
   document.querySelectorAll(".location").forEach(button => button.addEventListener("click", () => {
     document.querySelectorAll(".location").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
@@ -146,12 +298,19 @@
     if (window.Mansion3D) window.Mansion3D.goTo(currentLocation);
     addLog(currentLocation + "へ移動しました。");
   }));
+
   document.querySelectorAll(".action-btn").forEach(button => button.addEventListener("click", () => performAction(button.dataset.action)));
-  $("#leave-game").addEventListener("click", () => {
+  $("#leave-game").addEventListener("click", async () => {
     if (!confirm("セッションを終了してタイトルへ戻りますか？")) return;
-    room = null;
-    renderLobby();
-    showScreen("#title-screen");
+    try {
+      await leaveCurrentRoom();
+      showScreen("#title-screen");
+    } catch (error) {
+      alert("退出できませんでした: " + error.message);
+    }
   });
 
+  supabase.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || currentUser;
+  });
 })();
