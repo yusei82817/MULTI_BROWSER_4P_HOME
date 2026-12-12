@@ -1,38 +1,336 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
 (() => {
- const host=document.getElementById("mansion-3d"); if(!host)return;
- const scene=new THREE.Scene(); scene.background=new THREE.Color(0x090e18); scene.fog=new THREE.FogExp2(0x090e18,.027);
- const camera=new THREE.PerspectiveCamera(76,1,.1,160); camera.position.set(0,1.68,7);
- const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; host.prepend(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0x9caac4,0x21170f,1.15));
- const moon=new THREE.DirectionalLight(0x9aaccb,1.2); moon.position.set(-8,12,5); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); scene.add(moon);
- const mats={wall:new THREE.MeshStandardMaterial({color:0x34323a,roughness:.92}),floor:new THREE.MeshStandardMaterial({color:0x44372c,roughness:.78}),ceiling:new THREE.MeshStandardMaterial({color:0x191d27}),wood:new THREE.MeshStandardMaterial({color:0x241912,roughness:.7}),trim:new THREE.MeshStandardMaterial({color:0x9b784e}),glass:new THREE.MeshStandardMaterial({color:0x273b50,emissive:0x172c42,emissiveIntensity:.6}),dark:new THREE.MeshStandardMaterial({color:0x10131b})};
- function box(w,h,d,mat,x,y,z,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m;}
- function room(x,z,w,d){box(w,.25,d,mats.floor,x,-.13,z);box(w,.2,d,mats.ceiling,x,4.2,z,false);box(w,4.2,.22,mats.wall,x,2.1,z-d/2);box(.22,4.2,d,mats.wall,x-w/2,2.1,z);box(.22,4.2,d,mats.wall,x+w/2,2.1,z);box(w*.34,4.2,.22,mats.wall,x-w*.33,2.1,z+d/2);box(w*.34,4.2,.22,mats.wall,x+w*.33,2.1,z+d/2);box(w*.32,.85,.22,mats.wall,x,3.775,z+d/2);}
- room(0,0,10,12);room(-10,-1,10,7);room(10,-1,10,7);room(0,-14,10,10);room(0,10,10,8);
- box(10,.24,5,mats.floor,-10,0,-8,false);box(10,.24,5,mats.floor,10,0,-8,false);box(10,.24,3,mats.floor,0,0,-8,false);
- for(let x=-4.7;x<=4.8;x+=2.35){box(.12,.18,11.6,mats.trim,x,.16,0,false);box(.12,.18,11.6,mats.trim,x,4.02,0,false);}
- for(const x of [-4.7,4.7])for(const z of [-5.7,5.7]){box(.38,4,.38,mats.wood,x,2,z);box(.58,.18,.58,mats.trim,x,3.95,z);}
- for(const x of [-4.88,4.88]){box(.06,2.4,1.5,mats.glass,x,2.5,-2.2,false);box(.12,2.55,.08,mats.trim,x,2.5,-2.2,false);}
- box(2.15,3.1,.22,mats.wood,0,1.55,-5.85);box(.08,3.2,.12,mats.trim,-1.12,1.6,-5.85,false);box(.08,3.2,.12,mats.trim,1.12,1.6,-5.85,false);
- for(const x of [7.2,12.8]){box(.5,2.5,3,mats.wood,x,1.25,-1.1);for(let y=.55;y<2.3;y+=.55)box(.58,.06,3.08,mats.trim,x,y,-1.1,false);for(let i=0;i<14;i++)box(.16,.38,.24,new THREE.MeshStandardMaterial({color:[0x6b3431,0x394a56,0x9a7447,0x343a32][i%4]}),x-.18+(i%3)*.17,.82+Math.floor(i/7)*.7,-2.25+(i%2)*2.2,false);}
- box(2.2,.16,1.1,mats.wood,10,1,-4);
- for(const [x,z] of [[-4.5,-4],[4.5,-4],[-4.5,4],[4.5,4],[-10,-2],[10,-2],[0,-17]]){const lamp=new THREE.PointLight(0xe6ad70,5.5,9,2);lamp.position.set(x,3.1,z);scene.add(lamp);box(.22,.32,.18,mats.trim,x,3.1,z,false);}
- for(let i=0;i<9;i++)box(2.8,.22,.55,mats.wood,0,.15+i*.23,12.7-i*.75);
- for(const [x,z] of [[-4.87,1.2],[4.87,1.2],[-9.8,-2],[9.8,-2]]){box(.12,1.35,.95,mats.trim,x,2.55,z,false);box(.08,1.12,.72,mats.dark,x+(x<0?.07:-.07),2.55,z,false);}
- const keys=new Set();let yaw=0,pitch=0,locked=false,active=false;const velocity=new THREE.Vector3(),direction=new THREE.Vector3(),clock=new THREE.Clock();
- const destinations={"エントランスホール":[0,7],"西側廊下":[-10,-1],"書斎":[10,-1],"地下室":[0,13]};
- function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
- new ResizeObserver(resize).observe(host);resize();
- window.addEventListener("keydown",e=>{if(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();keys.add(e.code);});
- window.addEventListener("keyup",e=>keys.delete(e.code));
- renderer.domElement.addEventListener("click",()=>{if(active&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();});
- document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===renderer.domElement;host.classList.toggle("is-locked",locked);document.getElementById("enter-3d").classList.toggle("hidden",locked);});
- document.addEventListener("mousemove",e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.15,Math.min(1.15,pitch-e.movementY*.002));});
- document.getElementById("enter-3d").addEventListener("click",()=>{active=true;document.getElementById("enter-3d").classList.add("hidden");renderer.domElement.requestPointerLock?.();});
- function goTo(name){const p=destinations[name];if(!p)return;camera.position.set(p[0],1.68,p[1]);yaw=0;}
- function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0),s=(keys.has("KeyD")?1:0)-(keys.has("KeyA")?1:0),turn=(keys.has("ArrowRight")?1:0)-(keys.has("ArrowLeft")?1:0);yaw-=turn*dt*1.65;direction.set(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));velocity.set(0,0,0).addScaledVector(direction,f).addScaledVector(right,s);if(velocity.lengthSq()>0)velocity.normalize().multiplyScalar(dt*3.4);const nx=camera.position.x+velocity.x,nz=camera.position.z+velocity.z;if(Math.abs(nx)<15.2)camera.position.x=nx;if(nz>-21&&nz<17)camera.position.z=nz;camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;}renderer.render(scene,camera);}
- animate();document.getElementById("three-loading").textContent="THREE.JS · REALTIME 3D";
- window.Mansion3D={start(){active=true;resize();},goTo};
+  "use strict";
+  const host = document.getElementById("mansion-3d");
+  if (!host) return;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090d16);
+  scene.fog = new THREE.FogExp2(0x090d16, 0.0065);
+  const camera = new THREE.PerspectiveCamera(74, 1, 0.1, 220);
+  camera.position.set(0, 5.88, 17);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.prepend(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xaebbd0, 0x20170f, 1.15));
+  const moon = new THREE.DirectionalLight(0xa4b7d2, 1.25);
+  moon.position.set(-18, 28, 14);
+  moon.castShadow = true;
+  moon.shadow.mapSize.set(1536, 1536);
+  scene.add(moon);
+
+  const mat = {
+    wall: new THREE.MeshStandardMaterial({ color: 0x38343a, roughness: 0.94 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x4a3b2d, roughness: 0.78 }),
+    marble: new THREE.MeshStandardMaterial({ color: 0x68645c, roughness: 0.32 }),
+    wood: new THREE.MeshStandardMaterial({ color: 0x281b14, roughness: 0.72 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0xa18156, roughness: 0.55 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x121722, roughness: 0.9 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x263c50, emissive: 0x172a3d, emissiveIntensity: 0.65, roughness: 0.2 }),
+    carpet: new THREE.MeshStandardMaterial({ color: 0x493039, roughness: 1 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0x9a7547, metalness: 0.55, roughness: 0.36 })
+  };
+  const wallColliders = [];
+  const floors = [];
+  const rooms = [];
+
+  function addBox(w, h, d, material, x, y, z, cast = true, collision = false) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    if (collision) wallColliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+    return mesh;
+  }
+
+  function floorTile(x, z, w, d, level, material = mat.floor) {
+    const y = level * 4.2;
+    addBox(w, 0.22, d, material, x, y - 0.11, z, false, false);
+    floors.push({ x, z, w, d, level });
+  }
+
+  function wallSegment(x1, z1, x2, z2, level, thickness = 0.24) {
+    const y = level * 4.2 + 2.05;
+    const dx = x2 - x1, dz = z2 - z1;
+    const length = Math.hypot(dx, dz);
+    const mesh = addBox(Math.abs(dx) > Math.abs(dz) ? length : thickness, 4.1,
+      Math.abs(dz) > Math.abs(dx) ? length : thickness, mat.wall,
+      (x1 + x2) / 2, y, (z1 + z2) / 2, true, true);
+    return mesh;
+  }
+
+  function room(name, x, z, w, d, level, options = {}) {
+    const base = level * 4.2;
+    const floorMat = options.marble ? mat.marble : (options.carpet ? mat.carpet : mat.floor);
+    floorTile(x, z, w, d, level, floorMat);
+    rooms.push({ name, x, z, w, d, level });
+    const gap = options.open ? 0 : Math.min(2.25, Math.max(1.35, Math.min(w, d) * 0.24));
+    const halfW = w / 2, halfD = d / 2;
+    const edges = [
+      [x - halfW, z - halfD, x + halfW, z - halfD, "h"],
+      [x - halfW, z + halfD, x + halfW, z + halfD, "h"],
+      [x - halfW, z - halfD, x - halfW, z + halfD, "v"],
+      [x + halfW, z - halfD, x + halfW, z + halfD, "v"]
+    ];
+    edges.forEach(edge => {
+      const [x1, z1, x2, z2, axis] = edge;
+      if (options.openEdges && options.openEdges.includes(axis)) return;
+      const len = axis === "h" ? w : d;
+      const doorGap = Math.min(gap, len * 0.42);
+      if (axis === "h") {
+        wallSegment(x1, z1, x - doorGap / 2, z1, level);
+        wallSegment(x + doorGap / 2, z1, x2, z1, level);
+        addBox(doorGap, 0.22, 0.16, mat.trim, x, base + 0.12, z1, false, false);
+      } else {
+        wallSegment(x1, z1, x1, z - doorGap / 2, level);
+        wallSegment(x1, z + doorGap / 2, x1, z2, level);
+        addBox(0.16, 0.22, doorGap, mat.trim, x1, base + 0.12, z, false, false);
+      }
+    });
+    // Decorative crown trim.
+    addBox(w, 0.12, 0.12, mat.trim, x, base + 4.0, z - halfD, false);
+    addBox(0.12, 0.12, d, mat.trim, x - halfW, base + 4.0, z, false);
+  }
+
+  function table(x, z, level, w = 2.2, d = 1.2) {
+    const y = level * 4.2;
+    addBox(w, 0.14, d, mat.wood, x, y + 0.82, z);
+    for (const dx of [-w * 0.42, w * 0.42]) for (const dz of [-d * 0.35, d * 0.35]) {
+      addBox(0.12, 0.8, 0.12, mat.trim, x + dx, y + 0.4, z + dz);
+    }
+  }
+
+  function sofa(x, z, level, rotation = 0) {
+    const group = new THREE.Group();
+    const y = level * 4.2;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.42, 0.88), mat.carpet);
+    seat.position.y = y + 0.48;
+    group.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.9, 0.2), mat.wood);
+    back.position.set(0, y + 0.9, -0.35);
+    group.add(back);
+    group.position.set(x, 0, z);
+    group.rotation.y = rotation;
+    scene.add(group);
+  }
+
+  function bed(x, z, level, w = 2.2, d = 3.1) {
+    const y = level * 4.2;
+    addBox(w, 0.42, d, mat.wood, x, y + 0.25, z);
+    addBox(w * 0.94, 0.2, d * 0.72, mat.carpet, x, y + 0.55, z + 0.16);
+    addBox(w * 0.9, 0.22, 0.72, mat.marble, x, y + 0.72, z - d * 0.32);
+    addBox(w, 0.9, 0.16, mat.wood, x, y + 0.7, z - d * 0.5);
+  }
+
+  function lamp(x, z, level, intensity = 4) {
+    const light = new THREE.PointLight(0xe8bd83, intensity, 13, 2);
+    light.position.set(x, level * 4.2 + 3.25, z);
+    scene.add(light);
+    addBox(0.28, 0.24, 0.28, mat.gold, x, level * 4.2 + 3.05, z, false);
+  }
+
+  // 1F: the central atrium is the visual and navigational anchor.
+  room("グランドエントランス", 0, 15, 9, 8, 0, { marble: true });
+  room("アトリウム", 0, 0, 11, 11, 0, { marble: true });
+  room("フォーマルリビング", -11, -5, 10, 8, 0, { carpet: true });
+  room("フォーマルダイニング", 11, -5, 10, 8, 0, { marble: true });
+  room("プールデッキ", -20, -14, 8, 10, 0, { open: true });
+  room("パティオ", 0, -17, 10, 7, 0, { open: true });
+  room("ゲームルーム（北）", 21, -5, 8, 8, 0, { carpet: true });
+  room("書斎", -20, -3, 8, 7, 0, { carpet: true });
+  room("キッチン＆パントリー", -20, 6, 8, 9, 0);
+  room("ゲームルーム（南）", -20, 17, 8, 8, 0, { carpet: true });
+  room("メイドルーム", 11, 8, 7, 7, 0);
+  room("サービス廊下", 20, 8, 8, 7, 0);
+  room("ガレージ", 21, 19, 12, 11, 0, { marble: true });
+  room("バー", 11, 15, 7, 5, 0);
+  room("地下ワインセラー入口", -5, 22, 7, 4, 0);
+
+  // 1F furnishings and recognizable landmarks.
+  sofa(-11, -5, 0, Math.PI);
+  sofa(-11, -2.1, 0, 0);
+  table(-11, -5, 0, 2.8, 1.3);
+  table(11, -5, 0, 3.6, 1.4);
+  table(0, 0, 0, 2.1, 1.2);
+  bed(11, 8, 0, 1.7, 2.4);
+  for (let i = 0; i < 4; i++) {
+    addBox(1.55, 0.65, 3.1, mat.dark, 17 + i * 2.65, 0.36, 19);
+    addBox(1.42, 0.12, 2.95, mat.glass, 17 + i * 2.65, 0.76, 19);
+  }
+  // Atrium railings leave the center open through both floors.
+  for (let a = 0; a < 4; a++) {
+    const y = 1.05;
+    if (a < 2) addBox(10.5, 0.12, 0.12, mat.gold, 0, y, a === 0 ? -5.55 : 5.55, false);
+    else addBox(0.12, 0.12, 10.5, mat.gold, a === 2 ? -5.55 : 5.55, y, 0, false);
+  }
+  for (const p of [[-15,-8],[-20,0],[-20,10],[-20,19],[0,-17],[11,-5],[21,-5],[11,15],[21,19],[0,15]]) lamp(p[0], p[1], 0, 3.8);
+
+  // 2F: bedrooms, lounge, library, theatre and a gallery around the void.
+  room("追加寝室1（北西）", -18, -15, 9, 7, 1, { carpet: true });
+  room("ラウンジ", -7, -15, 10, 7, 1, { carpet: true });
+  room("主寝室", 13, -15, 12, 8, 1, { carpet: true });
+  room("主バスルーム", 23, -15, 6, 8, 1, { marble: true });
+  room("巨大ウォークインクローゼット", 19, -5, 10, 7, 1);
+  room("図書室＆吹き抜け", 21, 7, 11, 10, 1, { carpet: true });
+  room("シアタールーム", 20, 20, 12, 8, 1, { carpet: true });
+  room("追加寝室2", 5, 20, 9, 8, 1, { carpet: true });
+  room("子供部屋", -18, 20, 9, 8, 1, { carpet: true });
+  room("追加寝室1（南西）", -19, 5, 8, 8, 1, { carpet: true });
+  room("2階ラウンジ廊下", 0, 9, 10, 18, 1, { open: true });
+  room("アトリウム回廊", 0, 0, 12, 12, 1, { open: true });
+  bed(-18, -15, 1);
+  sofa(-7, -15, 1);
+  bed(13, -15, 1, 2.6, 3.4);
+  bed(5, 20, 1);
+  bed(-18, 20, 1);
+  sofa(20, 20, 1, Math.PI / 2);
+  // Library shelves.
+  for (let i = 0; i < 4; i++) {
+    addBox(0.55, 3.0, 5.8, mat.wood, 17 + i * 2.1, 5.7, 7);
+    for (let j = 0; j < 5; j++) addBox(0.62, 0.06, 5.9, mat.trim, 17 + i * 2.1, 4.45 + j * 0.52, 7, false);
+  }
+  // Theatre screen and seating.
+  addBox(5.8, 2.8, 0.2, mat.dark, 20, 5.8, 23.7, false);
+  addBox(5.4, 2.4, 0.08, mat.glass, 20, 5.8, 23.55, false);
+  for (let i = 0; i < 3; i++) sofa(16 + i * 3.2, 18 + i * 1.15, 1, Math.PI);
+  for (const p of [[-18,-15],[-7,-15],[13,-15],[23,-15],[19,-5],[21,7],[20,20],[5,20],[-18,20],[-19,5]]) lamp(p[0], p[1], 1, 3.4);
+
+  // The open central atrium: upper gallery rails, no floor in the middle.
+  const railY = 4.2 + 1.05;
+  for (const z of [-5.8, 5.8]) addBox(11.5, 0.14, 0.14, mat.gold, 0, railY, z, false);
+  for (const x of [-5.8, 5.8]) addBox(0.14, 0.14, 11.5, mat.gold, x, railY, 0, false);
+  // Staircases, one grand stair near the atrium and one service stair.
+  for (let i = 0; i < 14; i++) {
+    const y = 0.18 + i * 0.29;
+    addBox(3.2, 0.18, 0.72, mat.wood, 7.4, y, 7.0 - i * 0.42);
+  }
+  for (let i = 0; i < 12; i++) addBox(1.8, 0.16, 0.62, mat.wood, 20.2, 0.18 + i * 0.32, 10.2 - i * 0.46);
+
+  // Basement wine cellar: reached through the marked south-west entrance.
+  floorTile(-7, 29, 13, 10, -1, mat.dark);
+  room("地下ワインセラー", -7, 29, 13, 10, -1, { carpet: false });
+  for (let x = -12; x <= -2; x += 2) {
+    addBox(0.55, 2.7, 7.2, mat.wood, x, -2.1, 29);
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
+      addBox(0.23, 0.38, 0.23, mat.trim, x, -3.0 + row * 0.72, 26 + col * 1.4, false);
+    }
+  }
+  lamp(-7, 29, -1, 2.8);
+
+  const destinations = {
+    "エントランスホール": [0, 5, 17, 0],
+    "アトリウム": [0, 0, 2, 0],
+    "フォーマルリビング": [-11, -5, 2, 0],
+    "フォーマルダイニング": [11, -5, 2, 0],
+    "書斎": [-20, -3, 2, 0],
+    "ゲームルーム": [-20, 17, 2, 0],
+    "ガレージ": [21, 19, 2, 0],
+    "主寝室": [13, -15, 6.2, 1],
+    "ラウンジ": [-7, -15, 6.2, 1],
+    "図書室": [21, 7, 6.2, 1],
+    "シアタールーム": [20, 20, 6.2, 1],
+    "追加寝室": [5, 20, 6.2, 1],
+    "地下ワインセラー": [-7, 29, -2.1, -1]
+  };
+  const keys = new Set();
+  const clock = new THREE.Clock();
+  let yaw = 0, pitch = 0, locked = false, active = false;
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  function blocked(x, z, level) {
+    const y = level * 4.2;
+    const radius = 0.34;
+    for (const c of wallColliders) {
+      // Only collide with walls on the current floor.
+      const centerY = Math.round((y + 2.05) / 4.2) * 4.2 + 2.05;
+      if (Math.abs(centerY - (level * 4.2 + 2.05)) > 0.2) continue;
+      const cx = Math.max(c.minX, Math.min(x, c.maxX));
+      const cz = Math.max(c.minZ, Math.min(z, c.maxZ));
+      if ((x - cx) ** 2 + (z - cz) ** 2 < radius ** 2) return true;
+    }
+    return false;
+  }
+  function currentLevel() { return camera.position.y < 0 ? -1 : (camera.position.y < 4.2 ? 0 : 1); }
+  function goTo(name) {
+    const p = destinations[name];
+    if (!p) return;
+    camera.position.set(p[0], p[2], p[1]);
+    yaw = 0;
+    pitch = 0;
+    camera.rotation.set(0, 0, 0);
+    if (name === "地下ワインセラー") camera.position.y = -2.1;
+  }
+
+  window.addEventListener("keydown", event => {
+    if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.code)) event.preventDefault();
+    keys.add(event.code);
+    if (event.code === "KeyE" && active) {
+      if (camera.position.y < 4.2) camera.position.set(0, 6.0, 9.0);
+      else camera.position.set(0, 1.68, 13.5);
+    }
+  });
+  window.addEventListener("keyup", event => keys.delete(event.code));
+  renderer.domElement.addEventListener("click", () => {
+    if (active && document.pointerLockElement !== renderer.domElement) renderer.domElement.requestPointerLock?.();
+  });
+  document.addEventListener("pointerlockchange", () => {
+    locked = document.pointerLockElement === renderer.domElement;
+    host.classList.toggle("is-locked", locked);
+    document.getElementById("enter-3d").classList.toggle("hidden", locked);
+  });
+  document.addEventListener("mousemove", event => {
+    if (!locked) return;
+    yaw -= event.movementX * 0.0022;
+    pitch = Math.max(-1.12, Math.min(1.12, pitch - event.movementY * 0.002));
+  });
+  document.getElementById("enter-3d").addEventListener("click", () => {
+    active = true;
+    document.getElementById("enter-3d").classList.add("hidden");
+    renderer.domElement.requestPointerLock?.();
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.04);
+    if (active) {
+      const forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+      const side = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+      const turn = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
+      yaw -= turn * dt * 1.55;
+      const direction = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      const move = direction.multiplyScalar(forward).add(right.multiplyScalar(side));
+      if (move.lengthSq()) {
+        move.normalize().multiplyScalar(dt * 4.0);
+        const level = currentLevel();
+        const nx = camera.position.x + move.x, nz = camera.position.z + move.z;
+        if (!blocked(nx, camera.position.z, level)) camera.position.x = nx;
+        if (!blocked(camera.position.x, nz, level)) camera.position.z = nz;
+      }
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+  document.getElementById("three-loading").textContent = "FLOORPLAN LOADED · 1F / 2F / B1";
+  window.Mansion3D = { start() { active = true; resize(); }, goTo };
 })();
