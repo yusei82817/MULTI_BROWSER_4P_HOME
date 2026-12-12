@@ -6,8 +6,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   if (!host) return;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x090d16);
-  scene.fog = new THREE.FogExp2(0x090d16, 0.0065);
+  // Keep the exterior in clear daytime; the mansion interiors retain their warm fixture lighting.
+  scene.background = new THREE.Color(0x8fc5ed);
+  scene.fog = new THREE.FogExp2(0xc8dff0, 0.0018);
   const camera = new THREE.PerspectiveCamera(74, 1, 0.1, 220);
   camera.position.set(0, 1.68, 17);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -19,12 +20,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   renderer.toneMappingExposure = 1.05;
   host.prepend(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xaebbd0, 0x20170f, 1.15));
-  const moon = new THREE.DirectionalLight(0xa4b7d2, 1.25);
-  moon.position.set(-18, 28, 14);
-  moon.castShadow = true;
-  moon.shadow.mapSize.set(1536, 1536);
-  scene.add(moon);
+  scene.add(new THREE.HemisphereLight(0xd9edff, 0x77664b, 1.45));
+  const sun = new THREE.DirectionalLight(0xffe5bd, 2.0);
+  sun.position.set(-28, 42, -18);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1536, 1536);
+  scene.add(sun);
 
   // Repository-provided material images are the authoritative surface references.
   const textureLoader = new THREE.TextureLoader();
