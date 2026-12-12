@@ -380,7 +380,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x45494b, roughness: 0.96 });
   const gravelMat = new THREE.MeshStandardMaterial({ color: 0xaaa69a, roughness: 1 });
   const ironMat = new THREE.MeshStandardMaterial({ color: 0x202a30, metalness: 0.68, roughness: 0.42 });
-  const estateGround = new THREE.Mesh(new THREE.PlaneGeometry(116, 116), grassMat);
+  const estateGround = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), grassMat);
   estateGround.rotation.x = -Math.PI / 2;
   estateGround.position.set(0, -0.28, 0);
   estateGround.receiveShadow = true;
