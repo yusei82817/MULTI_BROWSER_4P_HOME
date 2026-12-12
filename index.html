@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./three-world.js"></script>
-  <script src="./main.js" defer></script>
+  <script type="module" src="./main.js"></script>
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
       <span class="brand-mark">H</span>
       <span>MULTI<span class="brand-dim">_BROWSER</span><small>4 PLAYER EXPERIENCE</small></span>
     </a>
-    <div class="top-status"><span class="status-dot"></span> LOCAL PROTOTYPE <span class="version">v0.1.0</span></div>
+    <div class="top-status"><span class="status-dot"></span> ONLINE LOBBY <span class="version">v0.2.0</span></div>
   </header>
 
   <main id="app">
@@ -61,7 +61,7 @@
             <label class="field-label" for="room-code-input">ルームコード</label>
             <div class="join-row"><input id="room-code-input" class="text-input mono" maxlength="8" placeholder="例: A7K2P9QX"><button class="secondary-btn" id="join-room">参加</button></div>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><p>現在は画面確認用のローカル試作版です。別端末との通信・ルーム共有はまだ実装されていません。</p></div>
+          <div class="notice"><span class="notice-icon">i</span><p>オンラインロビー接続。ルームコードを共有すると、別端末から参加できます。</p></div>
         </section>
 
         <section class="panel players-panel">
@@ -70,13 +70,13 @@
           <div id="player-slots" class="player-slots">
             <div class="empty-state"><span>＋</span><p>ルームを作成すると<br>プレイヤーが表示されます。</p></div>
           </div>
-          <div class="slot-controls"><button class="secondary-btn" id="add-preview-player" disabled>＋ テスト参加者を追加</button><span class="micro-copy">UI PREVIEW ONLY</span></div>
+          <div class="slot-controls"><button class="secondary-btn" id="leave-room" disabled>ルームを退出</button><span class="micro-copy">REALTIME LOBBY</span></div>
         </section>
       </div>
       <section class="panel random-role-panel">
         <div class="panel-heading"><span class="step">03</span><div><h3>役職の割り当て</h3><p>AUTOMATIC ROLE ASSIGNMENT</p></div></div>
         <div class="random-role-note"><span class="random-role-icon">⟳</span><div><strong>役職はゲーム開始時にランダムで決定</strong><p>4人に「管理人」「霊能力者」「巫女」「呪詛師」が1人ずつ割り当てられます。プレイヤーによる役職選択はできません。</p></div></div>
-        <div class="lobby-footer"><p id="lobby-message">ルームを作成して準備を始めてください。</p><button id="start-game" class="primary-btn" disabled>ゲーム開始 <span>→</span></button></div>
+        <div class="lobby-footer"><p id="lobby-message">ルームを作成して準備を始めてください。</p><button id="start-game" class="primary-btn" disabled>ゲーム開始（次段階で実装）</button></div>
       </section>
     </section>
 
