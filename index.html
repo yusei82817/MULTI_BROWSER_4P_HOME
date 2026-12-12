@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="This house is your home. 4人で豪邸の謎を追う探索ゲーム。">
+  <title>THIS HOUSE IS YOUR HOME | MULTI_BROWSER_4P_HOME</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ホーム">
+      <span class="brand-mark">H</span>
+      <span>MULTI<span class="brand-dim">_BROWSER</span><small>4 PLAYER EXPERIENCE</small></span>
+    </a>
+    <div class="top-status"><span class="status-dot"></span> LOCAL PROTOTYPE <span class="version">v0.1.0</span></div>
+  </header>
+
+  <main id="app">
+    <section id="title-screen" class="screen title-screen">
+      <div class="title-art">
+        <div class="moon"></div><div class="house-shadow"></div>
+        <div class="title-overlay"></div>
+        <div class="title-content">
+          <p class="eyebrow">A FOUR-PLAYER SUPERNATURAL MYSTERY</p>
+          <h1>THIS HOUSE<br><span>IS YOUR HOME.</span></h1>
+          <p class="title-copy">この家で起きていることを、誰も知らない。</p>
+          <div class="title-rule"></div>
+          <button class="primary-btn" id="open-lobby">ゲームを始める <span>→</span></button>
+          <p class="micro-copy">4 PLAYERS · EXPLORATION · POLTERGEIST</p>
+        </div>
+        <div class="art-coordinate">34°58' N / 138°23' E<br>UNKNOWN PROPERTY</div>
+        <div class="art-index">FILE NO. 0001</div>
+      </div>
+      <div class="title-bottom">
+        <span>THE HOUSE IS LISTENING.</span>
+        <span>© MULTI_BROWSER_4P_HOME</span>
+      </div>
+    </section>
+
+    <section id="lobby-screen" class="screen lobby-screen hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">PREPARATION / 01</p><h2>LOBBY<span class="heading-dot">.</span></h2></div>
+        <button class="text-btn" id="back-title">← タイトルへ戻る</button>
+      </div>
+      <div class="lobby-grid">
+        <section class="panel room-panel">
+          <div class="panel-heading"><span class="step">01</span><div><h3>ルーム設定</h3><p>ROOM CONFIGURATION</p></div></div>
+          <label class="field-label" for="player-name">プレイヤー名</label>
+          <input id="player-name" class="text-input" maxlength="16" placeholder="名前を入力" value="Player 1">
+          <div class="room-actions">
+            <button class="primary-btn full" id="create-room">ルームを作成する <span>＋</span></button>
+            <div class="or-line"><span>OR</span></div>
+            <label class="field-label" for="room-code-input">ルームコード</label>
+            <div class="join-row"><input id="room-code-input" class="text-input mono" maxlength="8" placeholder="例: A7K2P9QX"><button class="secondary-btn" id="join-room">参加</button></div>
+          </div>
+          <div class="notice"><span class="notice-icon">i</span><p>現在は画面確認用のローカル試作版です。別端末との通信・ルーム共有はまだ実装されていません。</p></div>
+        </section>
+
+        <section class="panel players-panel">
+          <div class="panel-heading"><span class="step">02</span><div><h3>参加プレイヤー</h3><p>PLAYER LIST <span id="player-count">0 / 4</span></p></div></div>
+          <div class="room-code-display"><span>ROOM CODE</span><strong id="room-code">--------</strong><button id="copy-code" class="icon-btn" title="コードをコピー" aria-label="コードをコピー">▢</button></div>
+          <div id="player-slots" class="player-slots">
+            <div class="empty-state"><span>＋</span><p>ルームを作成すると<br>プレイヤーが表示されます。</p></div>
+          </div>
+          <div class="slot-controls"><button class="secondary-btn" id="add-preview-player" disabled>＋ テスト参加者を追加</button><span class="micro-copy">UI PREVIEW ONLY</span></div>
+        </section>
+      </div>
+      <section class="panel roles-panel">
+        <div class="panel-heading"><span class="step">03</span><div><h3>役職設定</h3><p>ROLE ASSIGNMENT</p></div></div>
+        <div class="role-grid">
+          <button class="role-card" data-role="manager"><span class="role-number">ROLE 01</span><span class="role-symbol">⌂</span><strong>管理人</strong><small>通報を受け、状況を整理する。</small><em>味方陣営</em></button>
+          <button class="role-card" data-role="psychic"><span class="role-number">ROLE 02</span><span class="role-symbol">◉</span><strong>霊能力者</strong><small>霊を見つけ、お祓いを行う。</small><em>味方陣営</em></button>
+          <button class="role-card" data-role="miko"><span class="role-number">ROLE 03</span><span class="role-symbol">⛩</span><strong>巫女</strong><small>霊に憑依される可能性がある。</small><em>味方陣営</em></button>
+          <button class="role-card enemy-role" data-role="curse_user"><span class="role-number">ROLE 04</span><span class="role-symbol">✳</span><strong>呪詛師</strong><small>呪詛を用いて計画を妨害する。</small><em>敵陣営</em></button>
+        </div>
+        <div class="lobby-footer"><p id="lobby-message">ルームを作成して準備を始めてください。</p><button id="start-game" class="primary-btn" disabled>ゲーム開始 <span>→</span></button></div>
+      </section>
+    </section>
+
+    <section id="game-screen" class="screen game-screen hidden">
+      <div class="game-topline"><div><p class="eyebrow">LIVE SESSION / MANSION</p><h2>THE OLD MANSION<span class="heading-dot">.</span></h2></div><div class="game-meta"><span class="live-dot"></span> SESSION ACTIVE <span id="game-room-code" class="mono"></span></div></div>
+      <div class="game-layout">
+        <section class="mansion-view">
+          <div class="view-top"><span>LOCATION / 1F</span><span id="clock">23:47</span></div>
+          <div class="mansion-scene">
+            <div class="scene-light"></div><div class="scene-window"></div><div class="scene-door"></div>
+            <div class="scene-caption"><span>AREA 01</span><strong>エントランスホール</strong><small>静寂が、耳に残る。</small></div>
+          </div>
+          <div class="location-grid"><button class="location active" data-location="エントランスホール">01 <span>エントランス</span></button><button class="location" data-location="西側廊下">02 <span>西側廊下</span></button><button class="location" data-location="書斎">03 <span>書斎</span></button><button class="location" data-location="地下室">04 <span>地下室</span></button></div>
+          <div class="activity-log"><div class="log-heading">ACTIVITY LOG <span>● RECORDING</span></div><div id="log-list"><p><time>23:47</time> 調査を開始しました。</p></div></div>
+        </section>
+        <aside class="game-sidebar">
+          <div class="panel my-role"><p class="eyebrow">YOUR ROLE</p><span id="my-role-symbol" class="role-symbol">⌂</span><h3 id="my-role-name">管理人</h3><span id="my-team" class="team-tag">味方陣営</span></div>
+          <div class="panel team-panel"><div class="side-heading">PLAYER STATUS <span>4 MAX</span></div><div id="game-player-list"></div></div>
+          <div class="panel action-panel"><div class="side-heading">ACTIONS <span>COMMAND</span></div><button class="action-btn" data-action="report">▤　異変を報告する</button><button class="action-btn" data-action="inspect">⌕　周囲を調査する</button><button class="action-btn" data-action="special">✧　役職アクション</button><button class="action-btn" data-action="notes">▧　調査記録を見る</button></div>
+          <button class="danger-btn" id="leave-game">セッションを終了する</button>
+        </aside>
+      </div>
+      <p class="prototype-note">DEMO BUILD · ゲーム内の探索・役職アクションは操作確認用の仮実装です。</p>
+    </section>
+  </main>
+  <footer class="site-footer"><span>THIS HOUSE IS YOUR HOME.</span><span>AN EXPERIMENT IN TRUST.</span></footer>
+</body>
+</html>
