@@ -92,6 +92,7 @@
     logEntries = [];
     addLog("調査を開始しました。");
     showScreen("#game-screen");
+    if (window.Mansion3D) window.Mansion3D.start();
   }
 
   function addLog(message) {
@@ -141,7 +142,8 @@
     document.querySelectorAll(".location").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
     currentLocation = button.dataset.location;
-    $(".scene-caption strong").textContent = currentLocation;
+    $("#scene-location-name").textContent = currentLocation;
+    if (window.Mansion3D) window.Mansion3D.goTo(currentLocation);
     addLog(currentLocation + "へ移動しました。");
   }));
   document.querySelectorAll(".action-btn").forEach(button => button.addEventListener("click", () => performAction(button.dataset.action)));
