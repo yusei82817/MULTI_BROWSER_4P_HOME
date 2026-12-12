@@ -11,7 +11,6 @@
   };
 
   let room = null;
-  let selectedRole = "manager";
   let currentLocation = "エントランスホール";
   let logEntries = [];
   let startedAt = null;
@@ -31,18 +30,17 @@
     $("#room-code").textContent = room ? room.code : "--------";
     $("#player-count").textContent = room ? room.players.length + " / 4" : "0 / 4";
     $("#add-preview-player").disabled = !room || room.players.length >= 4;
-    $("#start-game").disabled = !room || room.players.length !== 4 || new Set(room.players.map(p => p.role)).size !== 4;
+    $("#start-game").disabled = !room || room.players.length !== 4;
     if (!room) {
       slots.innerHTML = '<div class="empty-state"><span>＋</span><p>ルームを作成すると<br>プレイヤーが表示されます。</p></div>';
       $("#lobby-message").textContent = "ルームを作成して準備を始めてください。";
       return;
     }
     slots.innerHTML = room.players.map((player, index) => {
-      const role = roles[player.role];
-      return '<div class="player-slot"><span class="slot-avatar">' + (role ? role.symbol : "＋") + '</span><div class="slot-info"><strong>' + escapeHTML(player.name) + '</strong><small>' + (role ? role.name : "役職未設定") + '</small></div>' + (index === 0 ? '<span class="slot-host">HOST</span>' : "") + '</div>';
+      return '<div class="player-slot"><span class="slot-avatar">＋</span><div class="slot-info"><strong>' + escapeHTML(player.name) + '</strong><small>参加待機中</small></div>' + (index === 0 ? '<span class="slot-host">HOST</span>' : "") + '</div>';
     }).join("");
     $("#lobby-message").textContent = room.players.length === 4
-      ? "4人が揃いました。全員の役職が異なることを確認してください。"
+      ? "4人が揃いました。ゲーム開始時に役職をランダムで割り当てます。"
       : "あと " + (4 - room.players.length) + " 人でゲームを開始できます。";
   }
 
@@ -52,7 +50,7 @@
 
   function createRoom() {
     const name = $("#player-name").value.trim() || "Player 1";
-    room = { code: makeCode(), players: [{ name, role: selectedRole, isHost: true }] };
+    room = { code: makeCode(), players: [{ name, role: null, isHost: true }] };
     renderLobby();
   }
 
@@ -68,29 +66,18 @@
 
   function addPreviewPlayer() {
     if (!room || room.players.length >= 4) return;
-    const usedRoles = new Set(room.players.map(player => player.role));
-    const nextRole = Object.keys(roles).find(role => !usedRoles.has(role));
-    if (!nextRole) return;
-    room.players.push({ name: "Guest " + room.players.length, role: nextRole, isHost: false });
+    room.players.push({ name: "Guest " + room.players.length, role: null, isHost: false });
     renderLobby();
-  }
-
-  function selectRole(role) {
-    selectedRole = role;
-    document.querySelectorAll(".role-card").forEach(card => card.classList.toggle("selected", card.dataset.role === role));
-    if (room && room.players.length) {
-      room.players[0].role = role;
-      renderLobby();
-    }
   }
 
   function startGame() {
     if (!room || room.players.length !== 4) return;
-    const unique = new Set(room.players.map(player => player.role));
-    if (unique.size !== 4) {
-      $("#lobby-message").textContent = "役職が重複しています。4種類の役職を割り当ててください。";
-      return;
+    const shuffledRoles = Object.keys(roles);
+    for (let i = shuffledRoles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledRoles[i], shuffledRoles[j]] = [shuffledRoles[j], shuffledRoles[i]];
     }
+    room.players.forEach((player, index) => { player.role = shuffledRoles[index]; });
     startedAt = Date.now();
     $("#game-room-code").textContent = room.code;
     const me = room.players[0];
@@ -99,8 +86,8 @@
     $("#my-role-name").textContent = myRole.name;
     $("#my-team").textContent = myRole.team;
     $("#my-team").classList.toggle("enemy", me.role === "curse_user");
-    $("#game-player-list").innerHTML = room.players.map(player =>
-      '<div class="game-player"><i></i><strong>' + escapeHTML(player.name) + '</strong><small>' + roles[player.role].name + '</small></div>'
+    $("#game-player-list").innerHTML = room.players.map((player, index) =>
+      '<div class="game-player"><i></i><strong>' + escapeHTML(player.name) + '</strong><small>' + (index === 0 ? "あなた" : "参加中") + '</small></div>'
     ).join("");
     logEntries = [];
     addLog("調査を開始しました。");
@@ -150,7 +137,6 @@
       $("#lobby-message").textContent = "コード：" + room.code + "（コピーできない場合は手動で控えてください）";
     }
   });
-  document.querySelectorAll(".role-card").forEach(card => card.addEventListener("click", () => selectRole(card.dataset.role)));
   document.querySelectorAll(".location").forEach(button => button.addEventListener("click", () => {
     document.querySelectorAll(".location").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
@@ -162,8 +148,6 @@
   $("#leave-game").addEventListener("click", () => {
     if (!confirm("セッションを終了してタイトルへ戻りますか？")) return;
     room = null;
-    selectedRole = "manager";
-    document.querySelectorAll(".role-card").forEach(card => card.classList.toggle("selected", card.dataset.role === selectedRole));
     renderLobby();
     showScreen("#title-screen");
   });
