@@ -55,6 +55,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   };
   const wallColliders = [];
   const floors = [];
+  function addObstacle(x, z, w, d, level, padding = 0) {
+    wallColliders.push({
+      minX: x - w / 2 - padding, maxX: x + w / 2 + padding,
+      minZ: z - d / 2 - padding, maxZ: z + d / 2 + padding,
+      level
+    });
+  }
   const rooms = [];
 
   function addBox(w, h, d, material, x, y, z, cast = true, collision = false) {
@@ -111,7 +118,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       [x - halfW, z - halfD, x - halfW, z + halfD, "v"],
       [x + halfW, z - halfD, x + halfW, z + halfD, "v"]
     ];
-    edges.forEach(edge => {
+    if (!options.noWalls) edges.forEach(edge => {
       const [x1, z1, x2, z2, axis] = edge;
       if (options.openEdges && options.openEdges.includes(axis)) return;
       const len = axis === "h" ? w : d;
@@ -133,6 +140,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   function table(x, z, level, w = 2.2, d = 1.2) {
     const y = level * 4.2;
+    addObstacle(x, z, w, d, level, 0.12);
     addBox(w, 0.14, d, mat.wood, x, y + 0.82, z);
     for (const dx of [-w * 0.42, w * 0.42]) for (const dz of [-d * 0.35, d * 0.35]) {
       addBox(0.12, 0.8, 0.12, mat.trim, x + dx, y + 0.4, z + dz);
@@ -151,10 +159,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     group.position.set(x, 0, z);
     group.rotation.y = rotation;
     scene.add(group);
+    addObstacle(x, z, 2.8, 1.15, level, 0.12);
   }
 
   function bed(x, z, level, w = 2.2, d = 3.1) {
     const y = level * 4.2;
+    addObstacle(x, z, w + 0.18, d + 0.18, level, 0.08);
     addBox(w, 0.42, d, mat.wood, x, y + 0.25, z);
     addBox(w * 0.94, 0.2, d * 0.72, mat.carpet, x, y + 0.55, z + 0.16);
     addBox(w * 0.9, 0.22, 0.72, mat.marble, x, y + 0.72, z - d * 0.32);
@@ -162,10 +172,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
 
   function lamp(x, z, level, intensity = 4) {
-    const light = new THREE.PointLight(0xe8bd83, intensity, 13, 2);
-    light.position.set(x, level * 4.2 + 3.25, z);
-    scene.add(light);
-    addBox(0.28, 0.24, 0.28, mat.gold, x, level * 4.2 + 3.05, z, false);
+    const baseY = level * 4.2;
+    const light = new THREE.SpotLight(0xe8bd83, intensity * 2.2, 15, Math.PI / 3.1, 0.55, 1.4);
+    light.position.set(x, baseY + 3.55, z);
+    light.target.position.set(x, baseY + 0.08, z);
+    scene.add(light, light.target);
+    light.castShadow = false;
+    // Fixture placeholder only; the final lamp texture will be supplied separately.
+    addBox(0.32, 0.12, 0.32, mat.gold, x, baseY + 3.88, z, false);
   }
 
   // 1F: the central atrium is the visual and navigational anchor.
@@ -173,8 +187,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   room("アトリウム", 0, 0, 11, 11, 0, { marble: true });
   room("フォーマルリビング", -11, -5, 10, 8, 0, { carpet: true });
   room("フォーマルダイニング", 11, -5, 10, 8, 0, { marble: true });
-  room("プールデッキ", -20, -14, 8, 10, 0, { open: true });
-  room("パティオ", 0, -17, 10, 7, 0, { open: true });
+  room("プールデッキ", -20, -14, 8, 10, 0, { open: true, noWalls: true, noCeiling: true });
+  room("パティオ", 0, -17, 10, 7, 0, { open: true, noWalls: true, noCeiling: true });
   room("ゲームルーム（北）", 21, -5, 8, 8, 0, { carpet: true });
   room("書斎", -20, -3, 8, 7, 0, { carpet: true });
   room("キッチン＆パントリー", -20, 6, 8, 9, 0);
@@ -185,11 +199,53 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   room("バー", 11, 15, 7, 5, 0);
   room("地下ワインセラー入口", -5, 22, 7, 4, 0);
 
+  // Proper connecting corridors, rather than isolated room floor plates.
+  function corridor(x, z, w, d, level, axis = "x") {
+    const base = level * 4.2;
+    floorTile(x, z, w, d, level, mat.marble);
+    addBox(w, 0.12, d, mat.ceiling, x, base + 3.98, z, false, false);
+    if (axis === "x") {
+      wallSegment(x - w / 2, z - d / 2, x + w / 2, z - d / 2, level);
+      wallSegment(x - w / 2, z + d / 2, x + w / 2, z + d / 2, level);
+    } else {
+      wallSegment(x - w / 2, z - d / 2, x - w / 2, z + d / 2, level);
+      wallSegment(x + w / 2, z - d / 2, x + w / 2, z + d / 2, level);
+    }
+    // Dark timber skirting makes the hall visually continuous with the rooms.
+    addBox(w, 0.42, 0.08, mat.wood, x, base + 0.22, z - d / 2 + 0.05, false, false);
+    addBox(w, 0.42, 0.08, mat.wood, x, base + 0.22, z + d / 2 - 0.05, false, false);
+  }
+  corridor(0, 8.35, 3.2, 5.7, 0, "z");
+  corridor(13.2, 10.0, 13.0, 3.2, 0, "x");
+  corridor(-13.5, 10.0, 13.0, 3.2, 0, "x");
+  corridor(0, 12.9, 3.2, 6.0, 0, "z");
+  corridor(0, 9.0, 3.2, 3.0, 1, "z");
+
   // Pool on the west terrace, with a dark reflective water surface.
   addBox(5.8, 0.12, 5.2, mat.glass, -20, 0.03, -14, false);
   for (const edge of [
     [-23.1,-14,6.2,0.28],[-16.9,-14,6.2,0.28],[-20,-16.7,0.28,5.6],[-20,-11.3,0.28,5.6]
   ]) addBox(edge[2],0.28,edge[3],mat.marble,edge[0],0.12,edge[1],false);
+  // Exterior landscaping: a paved garden walk, low planters and compact trees.
+  const gardenMat = new THREE.MeshStandardMaterial({ color: 0x263b2b, roughness: 1 });
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0x77736a, roughness: 0.92 });
+  addBox(2.8, 0.08, 12, pathMat, -14.2, 0.015, -14, false);
+  addBox(10, 0.08, 2.4, pathMat, -20, 0.015, -20.2, false);
+  function gardenTree(x, z, scale = 1) {
+    addBox(0.28 * scale, 1.6 * scale, 0.28 * scale, mat.wood, x, 0.8 * scale, z, true, true);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.9 * scale, 10, 8), gardenMat);
+    crown.position.set(x, 2.05 * scale, z);
+    crown.castShadow = true;
+    scene.add(crown);
+    addObstacle(x, z, 1.45 * scale, 1.45 * scale, 0, 0.1);
+  }
+  gardenTree(-25.2, -10.5, 1.0);
+  gardenTree(-25.0, -18.2, 0.85);
+  gardenTree(-14.7, -19.5, 0.9);
+  for (const x of [-24.5, -15.5]) {
+    addBox(0.9, 0.42, 0.9, mat.wood, x, 0.21, -22.5, true, true);
+    addObstacle(x, -22.5, 0.9, 0.9, 0, 0.08);
+  }
   // 1F furnishings and recognizable landmarks.
   sofa(-11, -5, 0, Math.PI);
   sofa(-11, -2.1, 0, 0);
@@ -252,6 +308,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
     car.position.set(x, 0, z);
     scene.add(car);
+    addObstacle(x, z, 2.5, 4.9, 0, 0.16);
   }
   garageCar(18.0, 19.0, 0x263f63);
   garageCar(24.0, 19.0, 0x777b80);
@@ -285,6 +342,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   // Library shelves.
   for (let i = 0; i < 4; i++) {
     addBox(0.55, 3.0, 5.8, mat.wood, 17 + i * 2.1, 5.7, 7);
+    addObstacle(17 + i * 2.1, 7, 0.8, 6.0, 1, 0.08);
     for (let j = 0; j < 5; j++) addBox(0.62, 0.06, 5.9, mat.trim, 17 + i * 2.1, 4.45 + j * 0.52, 7, false);
   }
   // Theatre screen and seating.
@@ -305,7 +363,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   for (let i = 0; i < 12; i++) addBox(1.8, 0.16, 0.62, mat.wood, 20.2, 0.18 + i * 0.32, 10.2 - i * 0.46);
 
   // Basement wine cellar: reached through the marked south-west entrance.
-  floorTile(-7, 29, 13, 10, -1, mat.dark);
   room("地下ワインセラー", -7, 29, 13, 10, -1, { carpet: false });
   for (let x = -12; x <= -2; x += 2) {
     addBox(0.55, 2.7, 7.2, mat.wood, x, -2.1, 29);
@@ -316,19 +373,19 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   lamp(-7, 29, -1, 2.8);
 
   const destinations = {
-    "エントランスホール": [0, 5, 17, 0],
-    "アトリウム": [0, 0, 2, 0],
-    "フォーマルリビング": [-11, -5, 2, 0],
-    "フォーマルダイニング": [11, -5, 2, 0],
-    "書斎": [-20, -3, 2, 0],
-    "ゲームルーム": [-20, 17, 2, 0],
-    "ガレージ": [21, 19, 2, 0],
-    "主寝室": [13, -15, 6.2, 1],
-    "ラウンジ": [-7, -15, 6.2, 1],
-    "図書室": [21, 7, 6.2, 1],
-    "シアタールーム": [20, 20, 6.2, 1],
-    "追加寝室": [5, 20, 6.2, 1],
-    "地下ワインセラー": [-7, 29, -2.1, -1]
+    "エントランスホール": [0, 1.68, 15, 0],
+    "アトリウム": [0, 1.68, 2, 0],
+    "フォーマルリビング": [-11, 1.68, -5, 0],
+    "フォーマルダイニング": [11, 1.68, -5, 0],
+    "書斎": [-20, 1.68, -3, 0],
+    "ゲームルーム": [-20, 1.68, 17, 0],
+    "ガレージ": [15.2, 1.68, 19, 0],
+    "主寝室": [13, 5.88, -15, 1],
+    "ラウンジ": [-7, 5.88, -15, 1],
+    "図書室": [21, 5.88, 7, 1],
+    "シアタールーム": [20, 5.88, 20, 1],
+    "追加寝室": [5, 5.88, 20, 1],
+    "地下ワインセラー": [-7, -2.52, 29, -1]
   };
   const keys = new Set();
   const clock = new THREE.Clock();
