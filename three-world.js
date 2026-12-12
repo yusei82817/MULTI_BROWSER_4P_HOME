@@ -47,7 +47,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     mesh.castShadow = cast;
     mesh.receiveShadow = true;
     scene.add(mesh);
-    if (collision) wallColliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+    if (collision) wallColliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, level: Math.round((y - 2.05) / 4.2) });
     return mesh;
   }
 
@@ -185,7 +185,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   room("子供部屋", -18, 20, 9, 8, 1, { carpet: true });
   room("追加寝室1（南西）", -19, 5, 8, 8, 1, { carpet: true });
   room("2階ラウンジ廊下", 0, 9, 10, 18, 1, { open: true });
-  room("アトリウム回廊", 0, 0, 12, 12, 1, { open: true });
+  // Second-floor atrium remains an open void.
   bed(-18, -15, 1);
   sofa(-7, -15, 1);
   bed(13, -15, 1, 2.6, 3.4);
@@ -258,9 +258,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const y = level * 4.2;
     const radius = 0.34;
     for (const c of wallColliders) {
-      // Only collide with walls on the current floor.
-      const centerY = Math.round((y + 2.05) / 4.2) * 4.2 + 2.05;
-      if (Math.abs(centerY - (level * 4.2 + 2.05)) > 0.2) continue;
+      if (c.level !== level) continue;
       const cx = Math.max(c.minX, Math.min(x, c.maxX));
       const cz = Math.max(c.minZ, Math.min(z, c.maxZ));
       if ((x - cx) ** 2 + (z - cz) ** 2 < radius ** 2) return true;
