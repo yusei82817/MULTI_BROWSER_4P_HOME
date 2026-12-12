@@ -154,6 +154,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   room("バー", 11, 15, 7, 5, 0);
   room("地下ワインセラー入口", -5, 22, 7, 4, 0);
 
+  // Pool on the west terrace, with a dark reflective water surface.
+  addBox(5.8, 0.12, 5.2, mat.glass, -20, 0.03, -14, false);
+  for (const edge of [
+    [-23.1,-14,6.2,0.28],[-16.9,-14,6.2,0.28],[-20,-16.7,0.28,5.6],[-20,-11.3,0.28,5.6]
+  ]) addBox(edge[2],0.28,edge[3],mat.marble,edge[0],0.12,edge[1],false);
   // 1F furnishings and recognizable landmarks.
   sofa(-11, -5, 0, Math.PI);
   sofa(-11, -2.1, 0, 0);
