@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./three-world.js"></script>
   <script src="./main.js" defer></script>
 </head>
 <body>
@@ -84,10 +85,7 @@
       <div class="game-layout">
         <section class="mansion-view">
           <div class="view-top"><span>LOCATION / 1F</span><span id="clock">23:47</span></div>
-          <div class="mansion-scene">
-            <div class="scene-light"></div><div class="scene-window"></div><div class="scene-door"></div>
-            <div class="scene-caption"><span>AREA 01</span><strong>エントランスホール</strong><small>静寂が、耳に残る。</small></div>
-          </div>
+          <div id="mansion-3d" class="mansion-3d"><div class="scene-caption"><span>3D EXPLORATION / FIRST PERSON</span><strong id="scene-location-name">エントランスホール</strong><small>WASD / 矢印キーで移動・マウスで視点操作</small></div><div class="view-crosshair">＋</div><button id="enter-3d" class="enter-3d">画面をクリックして探索開始</button><div class="three-loading" id="three-loading">3D WORLD INITIALIZING...</div></div>
           <div class="location-grid"><button class="location active" data-location="エントランスホール">01 <span>エントランス</span></button><button class="location" data-location="西側廊下">02 <span>西側廊下</span></button><button class="location" data-location="書斎">03 <span>書斎</span></button><button class="location" data-location="地下室">04 <span>地下室</span></button></div>
           <div class="activity-log"><div class="log-heading">ACTIVITY LOG <span>● RECORDING</span></div><div id="log-list"><p><time>23:47</time> 調査を開始しました。</p></div></div>
         </section>
