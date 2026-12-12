@@ -154,5 +154,4 @@
     showScreen("#title-screen");
   });
 
-  document.querySelector('.role-card[data-role="manager"]').classList.add("selected");
 })();
