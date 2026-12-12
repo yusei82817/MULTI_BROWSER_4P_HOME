@@ -96,7 +96,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     dark: new THREE.MeshStandardMaterial({ color: 0x121722, roughness: 0.9 }),
     glass: new THREE.MeshStandardMaterial({ color: 0x263c50, emissive: 0x172a3d, emissiveIntensity: 0.65, roughness: 0.2 }),
     carpet: new THREE.MeshStandardMaterial({ color: 0x493039, roughness: 1 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0x9a7547, metalness: 0.55, roughness: 0.36 })
+    gold: new THREE.MeshStandardMaterial({ color: 0x9a7547, metalness: 0.55, roughness: 0.36 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0xe8dfcc, roughness: 0.88 }),
+    ceilingWood: new THREE.MeshStandardMaterial({ color: 0x62472e, roughness: 0.76 })
   };
   const wallColliders = [];
   const floors = [];
@@ -133,6 +135,21 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const floorMat = options.marble ? mat.marble : (options.carpet ? mat.carpet : mat.floor);
     floorTile(x, z, w, d, level, floorMat);
     rooms.push({ name, x, z, w, d, level });
+
+    // Traditional saobuchi ceiling: pale ceiling boards with regularly spaced
+    // exposed wooden battens. Keep the atrium and outdoor terraces open above.
+    if (!options.noCeiling && !["アトリウム", "プールデッキ", "パティオ"].includes(name)) {
+      const ceilingY = base + 3.98;
+      addBox(w, 0.12, d, mat.ceiling, x, ceilingY, z, false, false);
+      const battenCount = Math.max(3, Math.floor(w / 0.85) + 1);
+      for (let i = 0; i < battenCount; i++) {
+        const bx = x - w / 2 + (w / (battenCount - 1)) * i;
+        addBox(0.075, 0.09, d, mat.ceilingWood, bx, ceilingY - 0.105, z, false, false);
+      }
+      // A restrained perimeter frame finishes the traditional ceiling.
+      addBox(w, 0.11, 0.13, mat.wood, x, ceilingY - 0.045, z - d / 2 + 0.065, false, false);
+      addBox(w, 0.11, 0.13, mat.wood, x, ceilingY - 0.045, z + d / 2 - 0.065, false, false);
+    }
     const gap = options.open ? 0 : Math.min(2.25, Math.max(1.35, Math.min(w, d) * 0.24));
     const halfW = w / 2, halfD = d / 2;
     const edges = [
