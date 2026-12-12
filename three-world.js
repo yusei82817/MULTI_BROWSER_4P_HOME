@@ -26,69 +26,22 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   moon.shadow.mapSize.set(1536, 1536);
   scene.add(moon);
 
-  function makeMarbleTexture() {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 512;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#f4f2ec";
-    ctx.fillRect(0, 0, 512, 512);
+  // Repository-provided material images are the authoritative surface references.
+  const textureLoader = new THREE.TextureLoader();
+  const marbleTexture = textureLoader.load("./大理石.jpeg");
+  marbleTexture.colorSpace = THREE.SRGBColorSpace;
+  marbleTexture.wrapS = marbleTexture.wrapT = THREE.RepeatWrapping;
+  marbleTexture.repeat.set(2.2, 2.2);
+  marbleTexture.anisotropy = 4;
 
-    // Fine cloudy variation keeps the polished stone from looking like flat paint.
-    for (let i = 0; i < 9500; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512;
-      const a = Math.random() * 0.035;
-      ctx.fillStyle = Math.random() > 0.5 ? `rgba(120,112,100,${a})` : `rgba(255,255,255,${a})`;
-      ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 3);
-    }
-
-    // Long, branching diagonal mineral veins: warm gold and cool grey.
-    for (let i = 0; i < 13; i++) {
-      const sx = Math.random() * 700 - 100;
-      const sy = Math.random() * 700 - 100;
-      const ex = sx + 260 + Math.random() * 260;
-      const ey = sy - 220 - Math.random() * 260;
-      const mx = (sx + ex) / 2 + (Math.random() - 0.5) * 110;
-      const my = (sy + ey) / 2 + (Math.random() - 0.5) * 90;
-      const gold = i % 4 === 0;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(mx, my, ex, ey);
-      ctx.strokeStyle = gold ? "rgba(173,139,77,0.42)" : "rgba(105,105,100,0.34)";
-      ctx.lineWidth = gold ? 3 + Math.random() * 4 : 5 + Math.random() * 8;
-      ctx.lineCap = "round";
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(sx + 2, sy - 3);
-      ctx.quadraticCurveTo(mx - 10, my + 7, ex - 4, ey + 2);
-      ctx.strokeStyle = gold ? "rgba(220,190,130,0.38)" : "rgba(190,188,178,0.48)";
-      ctx.lineWidth = 1 + Math.random() * 2;
-      ctx.stroke();
-
-      if (i % 2 === 0) {
-        const bx = mx + (Math.random() - 0.5) * 90;
-        const by = my + (Math.random() - 0.5) * 90;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx + 35 + Math.random() * 60, by - 25 - Math.random() * 55);
-        ctx.strokeStyle = gold ? "rgba(173,139,77,0.28)" : "rgba(105,105,100,0.24)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(2.2, 2.2);
-    texture.anisotropy = 4;
-    return texture;
-  }
-
-  const marbleTexture = makeMarbleTexture();
+  const wallTexture = textureLoader.load("./壁.jpeg");
+  wallTexture.colorSpace = THREE.SRGBColorSpace;
+  wallTexture.wrapS = wallTexture.wrapT = THREE.RepeatWrapping;
+  wallTexture.repeat.set(2.0, 1.0);
+  wallTexture.anisotropy = 4;
 
   const mat = {
-    wall: new THREE.MeshStandardMaterial({ color: 0x38343a, roughness: 0.94 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xffffff, map: wallTexture, roughness: 0.88 }),
     floor: new THREE.MeshStandardMaterial({ color: 0xffffff, map: marbleTexture, roughness: 0.28, metalness: 0.02 }),
     marble: new THREE.MeshStandardMaterial({ color: 0xffffff, map: marbleTexture, roughness: 0.24, metalness: 0.025 }),
     wood: new THREE.MeshStandardMaterial({ color: 0x281b14, roughness: 0.72 }),
@@ -132,7 +85,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   function room(name, x, z, w, d, level, options = {}) {
     const base = level * 4.2;
-    const floorMat = options.marble ? mat.marble : (options.carpet ? mat.carpet : mat.floor);
+    const floorMat = mat.marble; // All interior floors use 大理石.jpeg as the standard finish.
     floorTile(x, z, w, d, level, floorMat);
     rooms.push({ name, x, z, w, d, level });
 
