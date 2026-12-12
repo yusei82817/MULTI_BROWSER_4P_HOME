@@ -72,14 +72,9 @@
           <div class="slot-controls"><button class="secondary-btn" id="add-preview-player" disabled>＋ テスト参加者を追加</button><span class="micro-copy">UI PREVIEW ONLY</span></div>
         </section>
       </div>
-      <section class="panel roles-panel">
-        <div class="panel-heading"><span class="step">03</span><div><h3>役職設定</h3><p>ROLE ASSIGNMENT</p></div></div>
-        <div class="role-grid">
-          <button class="role-card" data-role="manager"><span class="role-number">ROLE 01</span><span class="role-symbol">⌂</span><strong>管理人</strong><small>通報を受け、状況を整理する。</small><em>味方陣営</em></button>
-          <button class="role-card" data-role="psychic"><span class="role-number">ROLE 02</span><span class="role-symbol">◉</span><strong>霊能力者</strong><small>霊を見つけ、お祓いを行う。</small><em>味方陣営</em></button>
-          <button class="role-card" data-role="miko"><span class="role-number">ROLE 03</span><span class="role-symbol">⛩</span><strong>巫女</strong><small>霊に憑依される可能性がある。</small><em>味方陣営</em></button>
-          <button class="role-card enemy-role" data-role="curse_user"><span class="role-number">ROLE 04</span><span class="role-symbol">✳</span><strong>呪詛師</strong><small>呪詛を用いて計画を妨害する。</small><em>敵陣営</em></button>
-        </div>
+      <section class="panel random-role-panel">
+        <div class="panel-heading"><span class="step">03</span><div><h3>役職の割り当て</h3><p>AUTOMATIC ROLE ASSIGNMENT</p></div></div>
+        <div class="random-role-note"><span class="random-role-icon">⟳</span><div><strong>役職はゲーム開始時にランダムで決定</strong><p>4人に「管理人」「霊能力者」「巫女」「呪詛師」が1人ずつ割り当てられます。プレイヤーによる役職選択はできません。</p></div></div>
         <div class="lobby-footer"><p id="lobby-message">ルームを作成して準備を始めてください。</p><button id="start-game" class="primary-btn" disabled>ゲーム開始 <span>→</span></button></div>
       </section>
     </section>
