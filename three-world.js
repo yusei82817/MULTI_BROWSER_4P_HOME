@@ -373,6 +373,117 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   lamp(-7, 29, -1, 2.8);
 
+  // Estate grounds: a bright, landscaped private property surrounding the mansion.
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x66865a, roughness: 1 });
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x777a7b, roughness: 0.94 });
+  const brickMat = new THREE.MeshStandardMaterial({ color: 0x765b4a, roughness: 0.96 });
+  const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x45494b, roughness: 0.96 });
+  const gravelMat = new THREE.MeshStandardMaterial({ color: 0xaaa69a, roughness: 1 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x202a30, metalness: 0.68, roughness: 0.42 });
+  const estateGround = new THREE.Mesh(new THREE.PlaneGeometry(116, 116), grassMat);
+  estateGround.rotation.x = -Math.PI / 2;
+  estateGround.position.set(0, -0.28, 0);
+  estateGround.receiveShadow = true;
+  scene.add(estateGround);
+
+  // Long private drive, turning apron and public road beyond the main gate.
+  addBox(8.5, 0.1, 58, asphaltMat, 0, -0.16, 15, false);
+  addBox(15, 0.1, 8, asphaltMat, 0, -0.16, 43, false);
+  addBox(34, 0.1, 9, asphaltMat, 0, -0.16, 51, false);
+  for (const x of [-5.1, 5.1]) {
+    addBox(0.18, 0.025, 57, gravelMat, x, -0.095, 15, false);
+  }
+  for (let z = -10; z <= 40; z += 10) {
+    addBox(0.16, 0.025, 2.4, gravelMat, 0, -0.09, z, false);
+  }
+
+  // Tall stone perimeter wall with capped pillars. The front opening is reserved for the main gate.
+  function perimeterWall(x, z, w, d) {
+    addBox(w, 3.4, d, stoneMat, x, 1.42, z, true, false);
+    addBox(w + 0.18, 0.22, d + 0.18, mat.trim, x, 3.23, z, true, false);
+    addObstacle(x, z, w, d, 0, 0.18);
+  }
+  perimeterWall(-44, 0, 0.8, 88);
+  perimeterWall(44, 0, 0.8, 88);
+  perimeterWall(-22, -44, 44, 0.8);
+  perimeterWall(22, -44, 44, 0.8);
+  perimeterWall(-22, 44, 34, 0.8);
+  perimeterWall(22, 44, 34, 0.8);
+  function gatePillar(x, z) {
+    addBox(1.15, 4.2, 1.15, stoneMat, x, 1.82, z, true, false);
+    addBox(1.5, 0.3, 1.5, mat.trim, x, 4.08, z, true, false);
+    addObstacle(x, z, 1.2, 1.2, 0, 0.1);
+  }
+  gatePillar(-5.8, 44);
+  gatePillar(5.8, 44);
+  // Decorative closed iron gate leaves with a clear central drive opening.
+  for (const side of [-1, 1]) {
+    const gate = new THREE.Group();
+    const panelW = 5.0;
+    const rail1 = new THREE.Mesh(new THREE.BoxGeometry(panelW, 0.14, 0.14), ironMat);
+    rail1.position.y = 1.05;
+    gate.add(rail1);
+    const rail2 = rail1.clone();
+    rail2.position.y = 2.35;
+    gate.add(rail2);
+    for (let i = 0; i <= 10; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.35, 0.075), ironMat);
+      bar.position.set(-panelW / 2 + i * panelW / 10, 1.7, 0);
+      gate.add(bar);
+    }
+    gate.position.set(side * 3.25, 0, 44);
+    scene.add(gate);
+    addObstacle(side * 3.25, 44, panelW, 0.35, 0, 0.08);
+  }
+
+  // Main guardhouse with windows and a small covered entrance.
+  addBox(4.8, 2.8, 4.0, brickMat, 9.2, 1.25, 40.0, true, true);
+  addBox(5.2, 0.22, 4.4, mat.dark, 9.2, 2.78, 40.0, true, false);
+  addBox(4.9, 1.1, 0.08, mat.glass, 9.2, 1.55, 37.96, false, false);
+  addBox(1.2, 2.0, 0.12, mat.wood, 9.2, 1.0, 37.88, true, false);
+  // Camera housings are visual props only.
+  for (const x of [-5.8, 5.8]) {
+    addBox(0.32, 0.22, 0.48, ironMat, x, 3.55, 43.1, false, false);
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat.glass);
+    lens.position.set(x, 3.5, 42.83);
+    scene.add(lens);
+  }
+
+  // Discreet service entrance on the far side of the property.
+  gatePillar(-3.0, -44);
+  gatePillar(3.0, -44);
+  addBox(5.1, 2.3, 0.22, ironMat, 0, 1.15, -44, true, false);
+  addObstacle(0, -44, 5.1, 0.4, 0, 0.08);
+  addBox(3.2, 2.5, 3.0, brickMat, 8, 1.1, -41.0, true, true);
+  addBox(3.35, 0.18, 3.15, mat.dark, 8, 2.45, -41.0, true, false);
+
+  // Private woodland buffers the estate from the surrounding mountain road.
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x59402c, roughness: 1 });
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x315b3b, roughness: 1 });
+  function forestTree(x, z, scale = 1) {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.32 * scale, 2.8 * scale, 7), trunkMat);
+    trunk.position.set(x, 1.4 * scale, z);
+    trunk.castShadow = true;
+    scene.add(trunk);
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.55 * scale, 3.8 * scale, 8), foliageMat);
+    crown.position.set(x, 4.0 * scale, z);
+    crown.castShadow = true;
+    scene.add(crown);
+    addObstacle(x, z, 0.9 * scale, 0.9 * scale, 0, 0.08);
+  }
+  for (const [x,z,scale] of [
+    [-37,-35,1.2],[-29,-39,1],[-18,-37,1.1],[-8,-38,0.9],[17,-38,1.1],[29,-37,1.2],[38,-28,1.1],
+    [-38,-20,1],[-39,-5,1.2],[-38,12,1],[-38,28,1.2],[-31,36,1],[-20,37,0.9],
+    [18,37,1],[30,36,1.1],[38,25,1.2],[38,8,1],[38,-10,1.1],[29,30,0.9],[-30,25,1]
+  ]) forestTree(x,z,scale);
+
+  // A winding approach road outside the gate and a distant neighbouring residence.
+  addBox(7, 0.12, 19, asphaltMat, 0, -0.18, 60, false);
+  addBox(10, 0.12, 12, asphaltMat, 5, -0.18, 70, false);
+  addBox(6.5, 3.2, 5.5, brickMat, -27, 1.35, -25, true, false);
+  addBox(7.0, 0.28, 6.0, mat.dark, -27, 3.1, -25, true, false);
+  addBox(2.0, 1.4, 0.08, mat.glass, -27, 1.65, -27.78, false, false);
+
   // Destination tuple order: [x, z, cameraY, floorLevel].
   const destinations = {
     "エントランスホール": [0, 15, 1.68, 0],
