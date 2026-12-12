@@ -25,9 +25,56 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   let logEntries = [];
   let startedAt = null;
   let busy = false;
+  let seq026Triggered = false;
+  let seq026ActiveUntil = 0;
+  let seq026FinishTimer = null;
+  let seq026HideTimer = null;
+
+  function startSeq026() {
+    if (seq026Triggered) return;
+    seq026Triggered = true;
+    // Start the clip's revenge 45 seconds after entering the game screen.
+    window.setTimeout(() => {
+      const overlay = $("#seq026-overlay");
+      if (!overlay) return;
+      seq026ActiveUntil = Date.now() + 30000;
+      overlay.querySelector("small").textContent = "CLIP.EXE : REVENGE IN PROGRESS";
+      overlay.classList.add("is-visible", "is-pop");
+      overlay.setAttribute("aria-hidden", "false");
+      addLog("SEQ 026：クリップが復讐を開始しました。");
+      window.setTimeout(() => overlay.classList.remove("is-pop"), 650);
+
+      seq026FinishTimer = window.setTimeout(() => {
+        seq026ActiveUntil = 0;
+        overlay.querySelector("small").textContent = "CLIP.EXE : REVENGE COMPLETED";
+        overlay.classList.remove("is-pop");
+        overlay.classList.add("is-complete");
+        addLog("CLIP.EXE：REVENGE COMPLETED");
+        seq026HideTimer = window.setTimeout(() => {
+          overlay.classList.remove("is-visible", "is-complete");
+          overlay.setAttribute("aria-hidden", "true");
+        }, 2400);
+      }, 30000);
+    }, 45000);
+  }
+
+  function showSeq026Thanks() {
+    if (Date.now() >= seq026ActiveUntil) return;
+    const overlay = $("#seq026-overlay");
+    if (!overlay) return;
+    overlay.classList.remove("is-pop");
+    // Restart the animation even when buttons are clicked rapidly.
+    void overlay.offsetWidth;
+    overlay.classList.add("is-pop");
+    if (seq026HideTimer) {
+      clearTimeout(seq026HideTimer);
+      seq026HideTimer = null;
+    }
+  }
 
   function showScreen(id) {
     screens.forEach((selector) => $(selector).classList.toggle("hidden", selector !== id));
+    if (id === "#game-screen") startSeq026();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -300,6 +347,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   }));
 
   document.querySelectorAll(".action-btn").forEach(button => button.addEventListener("click", () => performAction(button.dataset.action)));
+  // SEQ 026 affects game UI buttons only; movement keys and the 3D world remain untouched.
+  document.addEventListener("click", event => {
+    if (event.target.closest("#game-screen button")) showSeq026Thanks();
+  });
   $("#leave-game").addEventListener("click", async () => {
     if (!confirm("セッションを終了してタイトルへ戻りますか？")) return;
     try {
