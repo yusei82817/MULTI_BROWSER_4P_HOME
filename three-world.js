@@ -197,10 +197,64 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   table(11, -5, 0, 3.6, 1.4);
   table(0, 0, 0, 2.1, 1.2);
   bed(11, 8, 0, 1.7, 2.4);
-  for (let i = 0; i < 4; i++) {
-    addBox(1.55, 0.65, 3.1, mat.dark, 17 + i * 2.65, 0.36, 19);
-    addBox(1.42, 0.12, 2.95, mat.glass, 17 + i * 2.65, 0.76, 19);
+  // Garage: replace the placeholder sofa-like blocks with two recognizable cars.
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.96 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x9da5ad, metalness: 0.72, roughness: 0.3 });
+  const carGlass = new THREE.MeshStandardMaterial({ color: 0x172b3d, metalness: 0.18, roughness: 0.16 });
+  const headLampMat = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd98a, emissiveIntensity: 0.65 });
+  const tailLampMat = new THREE.MeshStandardMaterial({ color: 0x8d1720, emissive: 0x5a080d, emissiveIntensity: 0.45 });
+  function garageCar(x, z, paintColor) {
+    const paint = new THREE.MeshStandardMaterial({ color: paintColor, metalness: 0.58, roughness: 0.28 });
+    const car = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.45), paint);
+    body.position.y = 0.78;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    car.add(body);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.2, 1.05), paint);
+    hood.position.set(0, 1.12, -1.52);
+    car.add(hood);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.78, 2.25), paint);
+    cabin.position.set(0, 1.42, 0.05);
+    cabin.castShadow = true;
+    car.add(cabin);
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.57, 0.055), carGlass);
+    windshield.position.set(0, 1.48, -1.09);
+    windshield.rotation.x = -0.12;
+    car.add(windshield);
+    const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.52, 0.055), carGlass);
+    rearGlass.position.set(0, 1.47, 1.18);
+    rearGlass.rotation.x = 0.12;
+    car.add(rearGlass);
+    for (const side of [-1, 1]) {
+      const sideWindow = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.48, 1.65), carGlass);
+      sideWindow.position.set(side * 0.825, 1.46, 0.04);
+      car.add(sideWindow);
+      for (const wz of [-1.42, 1.42]) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 18), tireMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(side * 1.04, 0.43, wz);
+        wheel.castShadow = true;
+        car.add(wheel);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.255, 16), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.copy(wheel.position);
+        car.add(rim);
+      }
+    }
+    for (const side of [-1, 1]) {
+      const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.07), headLampMat);
+      headlight.position.set(side * 0.62, 0.91, -2.24);
+      car.add(headlight);
+      const taillight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.17, 0.07), tailLampMat);
+      taillight.position.set(side * 0.65, 0.91, 2.24);
+      car.add(taillight);
+    }
+    car.position.set(x, 0, z);
+    scene.add(car);
   }
+  garageCar(18.0, 19.0, 0x263f63);
+  garageCar(24.0, 19.0, 0x777b80);
   // Atrium railings leave the center open through both floors.
   for (let a = 0; a < 4; a++) {
     const y = 1.05;
