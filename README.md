@@ -44,5 +44,6 @@ Supabase Dashboard の Authentication → Sign In / Providers → Anonymous Sign
 
 - **クイックマッチ**：`public.quick_match(display_name)` RPCで参加可能な公開待機室を検索し、空席がなければ新しいクイックルームを作成します。検索・作成はDB側のアドバイザリロックで直列化します。
 - **プライベートマッチ**：`create_room(display_name)` で専用ルームを作成し、8文字のルームコードを共有して参加します。
+- **CPUマッチ**：オンライン認証・ルーム作成を使わず、ローカルで人間1人＋CPU4体の5枠を即時生成します。5役をランダムに割り当て、ゲーム画面へ直接進みます。CPUの自律行動・勝敗判定は未実装です。
 - どちらも5人制で、待機開始から10分後に空席をCPUで補充する既存処理を利用します。
 - `game_rooms.match_type` は `quick` / `private` を保持します。
