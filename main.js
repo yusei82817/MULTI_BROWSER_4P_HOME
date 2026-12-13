@@ -436,6 +436,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     addLog("CPUマッチを開始しました。役職はランダムに割り当てられました。");
     addLog("あなた以外の4枠はCPU参加者です。");
     showScreen("#game-screen");
+    if (window.Mansion3D) {
+      window.Mansion3D.setPlayers(room.players);
+      window.Mansion3D.start();
+    }
   }
 
   function addLog(message) {
