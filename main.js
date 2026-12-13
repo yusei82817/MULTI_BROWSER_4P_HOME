@@ -271,6 +271,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       room = null;
       isLocalCpuMatch = false;
       assignedRoles = [];
+      window.Mansion3D?.clearPlayers();
       await clearRoomChannel();
       renderLobby();
       return;
