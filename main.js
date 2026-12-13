@@ -116,7 +116,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   function renderLobby() {
     const slots = $("#player-slots");
     $("#room-code").textContent = room ? room.code : "--------";
-    $("#player-count").textContent = room ? room.players.length + " / " + MAX_PLAYERS : "0 / 4";
+    $("#player-count").textContent = room ? room.players.length + " / " + MAX_PLAYERS : "0 / " + MAX_PLAYERS;
     $("#leave-room").disabled = !room || busy;
     $("#start-game").disabled = true;
 
