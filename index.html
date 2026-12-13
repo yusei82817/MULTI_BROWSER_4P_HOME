@@ -26,18 +26,25 @@
   <main id="app">
     <section id="title-screen" class="screen title-screen">
       <div class="title-art">
-        <div class="moon"></div><div class="house-shadow"></div>
-        <div class="title-overlay"></div>
+        <div class="title-atmosphere" aria-hidden="true"></div>
+        <div class="moon" aria-hidden="true"></div>
+        <div class="moon-halo" aria-hidden="true"></div>
+        <div class="house-shadow" aria-hidden="true"></div>
+        <div class="house-foreground" aria-hidden="true"></div>
+        <div class="title-overlay" aria-hidden="true"></div>
+        <div class="title-topline"><span>EST. 19— / THE UNKNOWN ESTATE</span><span>CASE FILE&nbsp; 0001</span></div>
         <div class="title-content">
-          <p class="eyebrow">A FIVE-PLAYER SUPERNATURAL MYSTERY</p>
-          <h1>THIS HOUSE<br><span>IS YOUR HOME.</span></h1>
+          <p class="eyebrow"><span class="eyebrow-mark"></span> A FIVE-PLAYER SUPERNATURAL MYSTERY</p>
+          <h1><span class="title-line-main">THIS HOUSE</span><span class="title-line-sub">IS YOUR HOME.</span></h1>
           <p class="title-copy">この家で起きていることを、誰も知らない。</p>
-          <div class="title-rule"></div>
-          <button class="primary-btn" id="open-lobby">ゲームを始める <span>→</span></button>
-          <p class="micro-copy">5 PLAYERS · EXPLORATION · POLTERGEIST</p>
+          <div class="title-rule"><span></span></div>
+          <button class="primary-btn title-start" id="open-lobby"><span class="start-label">ゲームを始める</span><span class="start-arrow" aria-hidden="true">↗</span></button>
+          <p class="micro-copy">5 PLAYERS <i></i> EXPLORATION <i></i> POLTERGEIST</p>
         </div>
-        <div class="art-coordinate">34°58' N / 138°23' E<br>UNKNOWN PROPERTY</div>
-        <div class="art-index">FILE NO. 0001</div>
+        <div class="title-side-note" aria-hidden="true">DO NOT TRUST THE SILENCE</div>
+        <div class="art-coordinate">34°58' N / 138°23' E<br><span>UNKNOWN PROPERTY</span></div>
+        <div class="art-index"><span class="index-cross">✳</span> FILE NO. 0001</div>
+        <div class="title-bottomline" aria-hidden="true"><span></span><span>AN EXPERIMENT IN TRUST</span></div>
       </div>
       <div class="title-bottom">
         <span>THE HOUSE IS LISTENING.</span>
