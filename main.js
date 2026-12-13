@@ -90,6 +90,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   function setBusy(value) {
     busy = value;
     $("#create-room").disabled = value || Boolean(room);
+    $("#quick-match").disabled = value || Boolean(room);
     $("#join-room").disabled = value || Boolean(room);
     $("#leave-room").disabled = value || !room;
     $("#player-name").disabled = value || Boolean(room);
@@ -121,6 +122,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     $("#player-count").textContent = room ? room.players.length + " / " + MAX_PLAYERS : "0 / " + MAX_PLAYERS;
     $("#leave-room").disabled = !room || busy;
     $("#create-room").disabled = busy || Boolean(room);
+    $("#quick-match").disabled = busy || Boolean(room);
     $("#join-room").disabled = busy || Boolean(room);
     $("#player-name").disabled = busy || Boolean(room);
     $("#start-game").disabled = true;
@@ -295,10 +297,44 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       renderLobby();
       await subscribeRoom();
       $("#auth-settings-link").hidden = true;
-      $("#lobby-message").textContent = "待機室を作成しました。ルームコードを別端末の参加者へ共有してください。";
+      $("#lobby-message").textContent = "プライベートルームを作成しました。コードを知り合いに共有してください。";
     } catch (error) {
       const message = error?.message || String(error);
       $("#lobby-message").textContent = "ルームを作成できません: " + message;
+      $("#auth-settings-link").hidden = !/anonymous sign-ins are disabled|匿名ログインが無効/i.test(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function quickMatch() {
+    if (busy || room) return;
+    $("#auth-settings-link").hidden = true;
+    setBusy(true);
+    try {
+      await ensureAuth();
+      const name = ($("#player-name").value.trim() || "Player").slice(0, 16);
+      const { data, error } = await supabase.rpc("quick_match", { p_display_name: name });
+      if (error) throw error;
+      const matched = Array.isArray(data) ? data[0] : data;
+      if (!matched?.room_id || !matched?.room_code) throw new Error("マッチング結果を取得できませんでした。");
+      room = {
+        id: matched.room_id,
+        code: matched.room_code,
+        hostUserId: matched.host_user_id,
+        createdAt: null,
+        matchType: "quick",
+        players: [{ user_id: currentUser.id, display_name: name, seat: matched.seat }]
+      };
+      const { data: roomMeta, error: roomMetaError } = await supabase
+        .from("game_rooms").select("created_at").eq("id", room.id).single();
+      if (!roomMetaError) room.createdAt = roomMeta.created_at;
+      renderLobby();
+      await subscribeRoom();
+      $("#lobby-message").textContent = "クイックマッチに参加しました。参加者を同期しています。";
+    } catch (error) {
+      const message = error?.message || String(error);
+      $("#lobby-message").textContent = "クイックマッチに失敗しました: " + message;
       $("#auth-settings-link").hidden = !/anonymous sign-ins are disabled|匿名ログインが無効/i.test(message);
     } finally {
       setBusy(false);
@@ -375,6 +411,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   $("#open-lobby").addEventListener("click", () => showScreen("#lobby-screen"));
   $("#back-title").addEventListener("click", () => showScreen("#title-screen"));
   $("#create-room").addEventListener("click", createRoom);
+  $("#quick-match").addEventListener("click", quickMatch);
   $("#join-room").addEventListener("click", joinRoom);
   $("#leave-room").addEventListener("click", async () => {
     if (!room || busy) return;
