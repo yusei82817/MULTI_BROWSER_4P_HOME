@@ -115,3 +115,70 @@
   .title-content .micro-copy{font-size:7px;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.moon,.title-atmosphere{animation:none}}
+
+
+/* MANSION ART / replace flat geometric blocks with layered gothic architecture */
+.title-art{background:
+  radial-gradient(ellipse at 78% 35%,#6a625522 0%,#34374444 20%,transparent 53%),
+  linear-gradient(180deg,#0a0d17 0%,#141722 48%,#090b12 100%)}
+.moon{z-index:1;right:16%;top:9%;width:clamp(170px,18vw,250px);height:clamp(170px,18vw,250px);
+  background:radial-gradient(circle at 34% 29%,#f0eddf 0%,#d2cebf 42%,#aaa99f 76%,#777a7b 100%);
+  box-shadow:0 0 0 1px #f4e8c533,0 0 45px #e6d9b044,0 0 120px #d5c69a33,0 0 250px #aab4c01c}
+.moon-halo{z-index:0;right:calc(16% - 55px);top:calc(9% - 55px);width:clamp(280px,28vw,390px);height:clamp(280px,28vw,390px);
+  border-color:#d8d0bb20;box-shadow:0 0 0 28px #d8d0bb08,0 0 0 64px #d8d0bb05,0 0 90px #d8d0bb0a}
+.mansion-architecture{position:absolute;z-index:2;right:-1%;bottom:0;width:70%;height:83%;filter:drop-shadow(0 15px 35px #000c)}
+.mansion-hill{position:absolute;inset:45% -5% 0;background:linear-gradient(180deg,#161923 0%,#0a0d14 75%);
+  clip-path:polygon(0 38%,16% 24%,31% 30%,48% 7%,67% 23%,82% 14%,100% 31%,100% 100%,0 100%)}
+.mansion-main{position:absolute;left:28%;bottom:0;width:49%;height:67%;
+  background:linear-gradient(90deg,#10131c 0%,#252630 22%,#171a24 53%,#0b0e17 100%);
+  clip-path:polygon(0 17%,8% 17%,8% 9%,20% 9%,20% 0,80% 0,80% 9%,92% 9%,92% 17%,100% 17%,100% 100%,0 100%)}
+.mansion-left-wing{position:absolute;left:3%;bottom:0;width:34%;height:48%;
+  background:linear-gradient(90deg,#090c14,#1a1d27 55%,#10131c);
+  clip-path:polygon(0 23%,12% 23%,12% 14%,26% 14%,26% 0,74% 0,74% 14%,90% 14%,90% 23%,100% 23%,100% 100%,0 100%)}
+.mansion-right-wing{position:absolute;right:0;bottom:0;width:34%;height:53%;
+  background:linear-gradient(90deg,#10131c,#20222b 40%,#090c14);
+  clip-path:polygon(0 19%,10% 19%,10% 9%,25% 9%,25% 0,78% 0,78% 10%,91% 10%,91% 19%,100% 19%,100% 100%,0 100%)}
+.mansion-tower{position:absolute;left:52%;bottom:53%;width:14%;height:39%;
+  background:linear-gradient(90deg,#11141d,#30303a 48%,#11141c);
+  clip-path:polygon(0 25%,16% 25%,16% 14%,27% 14%,27% 0,73% 0,73% 14%,84% 14%,84% 25%,100% 25%,100% 100%,0 100%);
+  filter:drop-shadow(0 0 12px #000)}
+.mansion-tower:before{content:"";position:absolute;left:-20%;top:-29%;width:140%;height:40%;
+  background:linear-gradient(90deg,#181b25,#3b3940 50%,#171a23);
+  clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mansion-roofline{position:absolute;left:23%;bottom:61%;width:59%;height:20%;
+  background:linear-gradient(115deg,#151821,#393741 48%,#11141d);
+  clip-path:polygon(0 100%,16% 40%,29% 55%,50% 0,72% 55%,85% 40%,100% 100%)}
+.mansion-veranda{position:absolute;left:25%;bottom:11%;width:55%;height:3%;background:linear-gradient(90deg,#090b12,#777064 48%,#090b12);box-shadow:0 5px 0 #070910}
+.mansion-windows{position:absolute;inset:38% 8% 9%;
+  background:
+    radial-gradient(ellipse,#d7ad6b88 0%,#c08e4c30 55%,transparent 72%) 12% 18%/14% 29% no-repeat,
+    radial-gradient(ellipse,#d7ad6b88 0%,#c08e4c30 55%,transparent 72%) 36% 18%/14% 29% no-repeat,
+    radial-gradient(ellipse,#d7ad6b88 0%,#c08e4c30 55%,transparent 72%) 62% 18%/14% 29% no-repeat,
+    radial-gradient(ellipse,#d7ad6b66 0%,#c08e4c28 55%,transparent 72%) 86% 18%/14% 29% no-repeat,
+    linear-gradient(90deg,transparent 0 13%,#d0b17a 13.5% 14.5%,transparent 15% 36%,#d0b17a 36.5% 37.5%,transparent 38% 62%,#d0b17a 62.5% 63.5%,transparent 64% 85%,#d0b17a 85.5% 86.5%,transparent 87%);
+  opacity:.8;mix-blend-mode:screen}
+.mansion-windows:after{content:"";position:absolute;left:0;right:0;top:18%;height:2px;background:#a58a5c55;box-shadow:0 4px 0 #070910}
+.mansion-entrance{position:absolute;left:47%;bottom:0;width:17%;height:30%;
+  background:linear-gradient(90deg,#090b11,#2c2522 50%,#090b11);border:5px solid #090b12;border-bottom:0;
+  box-shadow:0 0 24px #000,0 0 30px #b78e5430 inset}
+.mansion-entrance:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #8d7652aa}
+.mansion-entrance:after{content:"";position:absolute;right:12%;top:55%;width:4px;height:4px;border-radius:50%;background:#d9b879;box-shadow:0 0 9px #e8c78b}
+.mansion-steps{position:absolute;left:42%;bottom:0;width:27%;height:7%;background:linear-gradient(180deg,#37343a,#0b0d14);
+  clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.mansion-mist{position:absolute;z-index:3;left:23%;right:-8%;bottom:0;height:28%;pointer-events:none;
+  background:radial-gradient(ellipse at 52% 65%,#a9a9a51c 0%,transparent 65%),
+    linear-gradient(0deg,#090b12 0%,transparent 100%);
+  filter:blur(12px);opacity:.8}
+.title-overlay{z-index:4;background:
+  linear-gradient(90deg,#080a11 0%,#080a11f0 25%,#080a11a8 46%,#080a1140 68%,transparent 100%),
+  linear-gradient(0deg,#070910 0%,transparent 22%,transparent 80%,#07091035 100%),
+  radial-gradient(ellipse at 78% 42%,transparent 15%,#03050a45 100%)}
+.title-content{z-index:6;max-width:720px}
+.title-topline,.title-side-note,.art-coordinate,.art-index{z-index:7}
+@media(max-width:760px){
+ .mansion-architecture{right:-18%;width:112%;height:66%}
+ .mansion-tower{left:53%;bottom:54%;height:37%}
+ .moon{right:8%;top:11%;width:145px;height:145px}
+ .moon-halo{right:calc(8% - 34px);top:calc(11% - 34px);width:215px;height:215px}
+ .title-overlay{background:linear-gradient(90deg,#080a11 0%,#080a11df 28%,#080a1177 65%,transparent 100%),linear-gradient(0deg,#070910 0%,transparent 28%,#07091025 100%)}
+}
