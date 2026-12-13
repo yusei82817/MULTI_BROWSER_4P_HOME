@@ -38,3 +38,11 @@ Supabase Dashboard の Authentication → Sign In / Providers → Anonymous Sign
 
 # CPU補充
 ルーム作成から10分経過しても5人揃わない場合、空席をCPU参加者で補充します。CPU枠はDBに保存され、同じルームの参加者へリアルタイム同期されます。待機中であれば、CPU枠は後から参加した人間プレイヤーに置き換わります。なお、CPUのゲーム内AI行動とゲーム開始処理は未実装です。
+
+
+## マッチング方式
+
+- **クイックマッチ**：`public.quick_match(display_name)` RPCで参加可能な公開待機室を検索し、空席がなければ新しいクイックルームを作成します。検索・作成はDB側のアドバイザリロックで直列化します。
+- **プライベートマッチ**：`create_room(display_name)` で専用ルームを作成し、8文字のルームコードを共有して参加します。
+- どちらも5人制で、待機開始から10分後に空席をCPUで補充する既存処理を利用します。
+- `game_rooms.match_type` は `quick` / `private` を保持します。
