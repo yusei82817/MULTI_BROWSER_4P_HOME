@@ -21,6 +21,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   };
 
   let room = null;
+  let isLocalCpuMatch = false;
+  let assignedRoles = [];
   let currentUser = null;
   let roomChannel = null;
   let cpuFillTimer = null;
@@ -91,6 +93,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     busy = value;
     $("#create-room").disabled = value || Boolean(room);
     $("#quick-match").disabled = value || Boolean(room);
+    $("#cpu-match").disabled = value || Boolean(room);
     $("#join-room").disabled = value || Boolean(room);
     $("#leave-room").disabled = value || !room;
     $("#player-name").disabled = value || Boolean(room);
@@ -123,6 +126,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     $("#leave-room").disabled = !room || busy;
     $("#create-room").disabled = busy || Boolean(room);
     $("#quick-match").disabled = busy || Boolean(room);
+    $("#cpu-match").disabled = busy || Boolean(room);
     $("#join-room").disabled = busy || Boolean(room);
     $("#player-name").disabled = busy || Boolean(room);
     $("#start-game").disabled = true;
@@ -263,6 +267,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   async function leaveCurrentRoom() {
     if (!room) return;
+    if (isLocalCpuMatch) {
+      room = null;
+      isLocalCpuMatch = false;
+      assignedRoles = [];
+      await clearRoomChannel();
+      renderLobby();
+      return;
+    }
     const leavingRoom = room;
     await clearRoomChannel();
     const { error } = await supabase.rpc("leave_room", { p_room_id: leavingRoom.id });
@@ -386,7 +398,44 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   }
 
   function startGame() {
-    $("#lobby-message").textContent = "ゲーム開始と役職配布は次の実装段階で追加します。";
+    $("#lobby-message").textContent = "オンライン戦のゲーム開始処理は次の実装段階で追加します。";
+  }
+
+  function startCpuMatch() {
+    if (busy || room) return;
+    const name = ($("#player-name").value.trim() || "Player").slice(0, 16);
+    const shuffled = Object.entries(roles).sort(() => Math.random() - 0.5);
+    assignedRoles = shuffled.map(([key, value], index) => ({ key, ...value, seat: index + 1 }));
+    const myRole = assignedRoles.find(role => role.seat === 1);
+    isLocalCpuMatch = true;
+    room = {
+      id: "local-cpu-" + Date.now(),
+      code: "CPU-LOCAL",
+      hostUserId: "local-player",
+      matchType: "cpu",
+      players: [
+        { user_id: "local-player", display_name: name, seat: 1 },
+        ...[2, 3, 4, 5].map(seat => ({
+          user_id: null, display_name: "えびかつ君 CPU " + (seat - 1), seat, is_bot: true
+        }))
+      ]
+    };
+
+    $("#game-room-code").textContent = "CPU MATCH / LOCAL";
+    $("#my-role-symbol").textContent = myRole.symbol;
+    $("#my-role-name").textContent = myRole.name;
+    $("#my-team").textContent = myRole.team;
+    $("#my-team").classList.toggle("enemy", myRole.team === "敵陣営");
+    $("#game-player-list").innerHTML = room.players.map(player => {
+      const role = assignedRoles.find(item => item.seat === player.seat);
+      return '<div class="game-player"><i></i><strong>' + escapeHTML(player.display_name) +
+        '</strong><small>' + (player.seat === 1 ? "YOU" : "CPU") + '</small></div>';
+    }).join("");
+    logEntries = [];
+    startedAt = Date.now();
+    addLog("CPUマッチを開始しました。役職はランダムに割り当てられました。");
+    addLog("あなた以外の4枠はCPU参加者です。");
+    showScreen("#game-screen");
   }
 
   function addLog(message) {
@@ -412,6 +461,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   $("#back-title").addEventListener("click", () => showScreen("#title-screen"));
   $("#create-room").addEventListener("click", createRoom);
   $("#quick-match").addEventListener("click", quickMatch);
+  $("#cpu-match").addEventListener("click", startCpuMatch);
   $("#join-room").addEventListener("click", joinRoom);
   $("#leave-room").addEventListener("click", async () => {
     if (!room || busy) return;
