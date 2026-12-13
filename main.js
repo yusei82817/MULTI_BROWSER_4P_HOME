@@ -15,7 +15,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     manager: { name: "管理人", symbol: "⌂", team: "味方陣営" },
     psychic: { name: "霊能力者", symbol: "◉", team: "味方陣営" },
     miko: { name: "巫女", symbol: "⛩", team: "味方陣営" },
-    curse_user: { name: "呪詛師", symbol: "✳", team: "敵陣営" }
+    curse_user: { name: "呪詛師", symbol: "✳", team: "敵陣営" },
+    oni: { name: "鬼", symbol: "⚔️", team: "敵陣営" }
   };
 
   let room = null;
