@@ -582,7 +582,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ctx.lineWidth = 3;
     ctx.strokeRect(5, 5, 502, 118);
     ctx.fillStyle = "#f1e8d7";
-    ctx.font = "bold  thirtypx sans-serif";
     ctx.font = "bold 30px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -601,7 +600,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const [x, z] = positions[index] || [0, 10.8];
     root.position.set(x, 0, z);
     // Face the initial first-person camera in the entrance hall.
-    root.rotation.y = Math.PI;
+    root.rotation.y = 0;
     root.userData.baseY = 0;
     root.userData.phase = index * 0.9;
     root.userData.body = body;
