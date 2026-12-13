@@ -88,11 +88,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   function setBusy(value) {
     busy = value;
-    ["#create-room", "#join-room", "#leave-room"].forEach(selector => {
-      const element = $(selector);
-      if (element) element.disabled = value || (selector === "#leave-room" && !room);
-    });
-    $("#lobby-message").textContent = value ? "サーバーに接続しています..." : $("#lobby-message").textContent;
+    $("#create-room").disabled = value || Boolean(room);
+    $("#join-room").disabled = value || Boolean(room);
+    $("#leave-room").disabled = value || !room;
+    $("#player-name").disabled = value || Boolean(room);
+    $("#room-code-input").disabled = value || Boolean(room);
+    if (value) $("#lobby-message").textContent = "サーバーに接続しています...";
   }
 
   async function ensureAuth() {
