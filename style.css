@@ -182,3 +182,96 @@
  .moon-halo{right:calc(8% - 34px);top:calc(11% - 34px);width:215px;height:215px}
  .title-overlay{background:linear-gradient(90deg,#080a11 0%,#080a11df 28%,#080a1177 65%,transparent 100%),linear-gradient(0deg,#070910 0%,transparent 28%,#07091025 100%)}
 }
+
+
+/* BACKGROUND CONCEPT / moonlit skyline lounge */
+.title-art{overflow:hidden;background:#070b1b}
+.title-atmosphere{background:
+ radial-gradient(ellipse at 72% 34%,#6559d84a 0%,transparent 37%),
+ linear-gradient(180deg,#05091c 0%,#10183c 48%,#11162b 72%,#080b15 100%)}
+.moon,.moon-halo,.mansion-architecture,.mansion-mist{display:none!important}
+.night-lounge{position:absolute;inset:0;z-index:1;overflow:hidden;background:
+ linear-gradient(180deg,#070a1b 0%,#111944 54%,#090e20 100%)}
+.lounge-sky{position:absolute;inset:0 0 27%;overflow:hidden;background:
+ radial-gradient(ellipse at 74% 23%,#7771ff4a,transparent 24%),
+ radial-gradient(ellipse at 50% 40%,#161e69 0%,#080d2b 68%)}
+.lounge-stars{position:absolute;inset:0;background-image:
+ radial-gradient(1.5px 1.5px at 12% 19%,#fff 98%,transparent),
+ radial-gradient(1px 1px at 28% 11%,#b8c7ff 98%,transparent),
+ radial-gradient(2px 2px at 41% 24%,#fff 98%,transparent),
+ radial-gradient(1px 1px at 58% 12%,#d4d9ff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 86% 31%,#fff 98%,transparent),
+ radial-gradient(1px 1px at 93% 10%,#b7c5ff 98%,transparent);
+ background-size:280px 180px,220px 170px,330px 210px,250px 160px,310px 190px,190px 150px;opacity:.9}
+.lounge-moon{position:absolute;right:20%;top:8%;width:clamp(90px,11vw,150px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff 0%,#e4e7ff 35%,#aebdff 70%,#7487d9 100%);
+ box-shadow:0 0 25px #dce2ffbb,0 0 75px #9eacff99,0 0 170px #788dff55}
+.lounge-clouds{position:absolute;left:0;right:0;bottom:0;height:36%;background:
+ radial-gradient(ellipse at 14% 78%,#8996dc66 0 8%,transparent 20%),
+ radial-gradient(ellipse at 38% 68%,#7b8bda55 0 9%,transparent 22%),
+ radial-gradient(ellipse at 65% 82%,#9aa4ed55 0 8%,transparent 20%),
+ radial-gradient(ellipse at 90% 70%,#8e9ce255 0 8%,transparent 22%);filter:blur(9px)}
+.lounge-city{position:absolute;z-index:2;left:0;right:0;bottom:28%;height:27%;
+ background:
+ repeating-linear-gradient(90deg,transparent 0 2.1%,#090f29 2.2% 2.7%,transparent 2.8% 4.1%),
+ repeating-linear-gradient(0deg,transparent 0 13%,#a8baff88 13.5% 14.2%,transparent 14.8% 23%),
+ linear-gradient(180deg,#101a3d,#080d20);
+ clip-path:polygon(0 44%,4% 44%,4% 22%,7% 22%,7% 38%,11% 38%,11% 7%,15% 7%,15% 35%,19% 35%,19% 19%,23% 19%,23% 42%,28% 42%,28% 0,32% 0,32% 37%,37% 37%,37% 14%,41% 14%,41% 43%,47% 43%,47% 24%,51% 24%,51% 38%,57% 38%,57% 5%,61% 5%,61% 42%,66% 42%,66% 18%,70% 18%,70% 43%,75% 43%,75% 10%,79% 10%,79% 38%,84% 38%,84% 20%,88% 20%,88% 44%,93% 44%,93% 13%,97% 13%,97% 39%,100% 39%,100% 100%,0 100%)}
+.lounge-water{position:absolute;z-index:2;left:0;right:0;bottom:24%;height:12%;background:
+ repeating-linear-gradient(0deg,transparent 0 8px,#9ab4ff66 9px 10px,transparent 11px 17px),
+ linear-gradient(180deg,#101b42,#090e22);filter:blur(1px);opacity:.8}
+.lounge-window{position:absolute;z-index:3;inset:0 0 24%;border:10px solid #090d1b;box-shadow:inset 0 0 0 2px #8193d044,inset 0 0 45px #000a}
+.lounge-window i{position:absolute;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#080d1c,#7181b577,#080d1c)}
+.lounge-window i:nth-child(1){left:29%}.lounge-window i:nth-child(2){left:56%}.lounge-window i:nth-child(3){left:79%}
+.lounge-curtain{position:absolute;z-index:4;top:0;bottom:22%;width:13%;background:linear-gradient(90deg,#9da9f044,#161c3d99 70%,transparent);
+ filter:drop-shadow(0 0 18px #c1caff22)}
+.curtain-left{left:0;clip-path:polygon(0 0,100% 0,78% 23%,100% 52%,70% 100%,0 100%)}
+.curtain-right{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 0,78% 23%,100% 52%,70% 100%,0 100%)}
+.lounge-sakura{position:absolute;z-index:5;top:19%;width:24%;height:40%;opacity:.9;filter:drop-shadow(0 0 10px #c88cff55)}
+.sakura-left{left:20%;background:
+ radial-gradient(ellipse at 34% 28%,#f1b9ff 0 2%,transparent 14%),
+ radial-gradient(ellipse at 62% 38%,#dca0ff 0 3%,transparent 16%),
+ radial-gradient(ellipse at 28% 59%,#f4c8ff 0 3%,transparent 18%),
+ radial-gradient(ellipse at 72% 67%,#c78bff 0 3%,transparent 18%),
+ linear-gradient(135deg,transparent 45%,#17142c 46% 48%,transparent 49%)}
+.sakura-right{right:8%;top:17%;width:28%;height:44%;background:
+ radial-gradient(ellipse at 42% 26%,#f4c4ff 0 3%,transparent 17%),
+ radial-gradient(ellipse at 69% 43%,#dba3ff 0 4%,transparent 19%),
+ radial-gradient(ellipse at 26% 58%,#efb8ff 0 3%,transparent 18%),
+ radial-gradient(ellipse at 76% 73%,#c88bff 0 3%,transparent 18%),
+ linear-gradient(45deg,transparent 47%,#17142c 48% 50%,transparent 51%)}
+.lounge-shelf{position:absolute;z-index:6;left:0;top:0;bottom:18%;width:18%;background:
+ repeating-linear-gradient(0deg,transparent 0 17%,#b78b5b 17.4% 18%,transparent 18.5% 33%),
+ repeating-linear-gradient(90deg,#080b13 0 8%,#252637 8.5% 10%,#090c15 11% 18%),
+ linear-gradient(90deg,#05070d,#272333 75%,#090b13);
+ box-shadow:inset -15px 0 25px #0009}
+.lounge-shelf:after{content:"";position:absolute;inset:4% 8%;background:
+ repeating-linear-gradient(90deg,transparent 0 8%,#d6b58b 8.5% 10%,transparent 10.5% 16%);opacity:.35}
+.lounge-sofa{position:absolute;z-index:7;right:-2%;bottom:12%;width:30%;height:24%;border-radius:18px 18px 4px 4px;
+ background:linear-gradient(180deg,#30344d 0%,#171b30 68%,#090d1a 100%);
+ box-shadow:inset 0 7px 12px #7f86ad33,0 15px 28px #000a}
+.lounge-sofa:before{content:"";position:absolute;left:-10%;right:-2%;top:14%;height:48%;border-radius:20px;background:linear-gradient(180deg,#343951,#1b2038);box-shadow:inset 0 0 0 2px #59608055}
+.lounge-sofa:after{content:"";position:absolute;left:8%;right:8%;top:8%;height:66%;border-left:1px solid #7a83a044;border-right:1px solid #7a83a044}
+.lounge-table{position:absolute;z-index:8;right:15%;bottom:9%;width:20%;height:5%;border-radius:50%;background:linear-gradient(180deg,#56607d,#10172c 55%,#050812);box-shadow:0 9px 3px #000b,0 0 22px #aabaff22}
+.lounge-floor{position:absolute;z-index:6;left:0;right:0;bottom:0;height:26%;background:
+ repeating-linear-gradient(90deg,transparent 0 15%,#a6b4e522 15.2% 15.4%,transparent 15.6% 30%),
+ repeating-linear-gradient(0deg,#11172a 0 2px,#252d48 3px,#0b1020 5px),
+ linear-gradient(180deg,#252c45,#080b14);transform-origin:bottom;box-shadow:0 -12px 30px #050817}
+.lounge-reflection{position:absolute;z-index:7;left:18%;right:25%;bottom:0;height:23%;pointer-events:none;background:
+ linear-gradient(180deg,#a6b8ff33,transparent 78%),
+ repeating-linear-gradient(90deg,transparent 0 11%,#c0b4ff22 11.2% 11.5%,transparent 12% 23%);filter:blur(5px);opacity:.8}
+.title-overlay{z-index:9;background:
+ linear-gradient(90deg,#070a14 0%,#070a14ef 25%,#070a1499 45%,#070a1422 68%,transparent 100%),
+ linear-gradient(0deg,#070a14 0%,transparent 23%,transparent 82%,#05081755 100%)}
+.title-content{z-index:11;max-width:720px}
+.title-topline,.title-side-note,.art-coordinate,.art-index{z-index:12}
+@media(max-width:760px){
+ .night-lounge{opacity:.95}
+ .lounge-shelf{width:12%;opacity:.8}
+ .lounge-sakura{opacity:.55}
+ .lounge-sofa{width:42%;right:-10%;bottom:12%}
+ .lounge-table{right:20%;width:25%}
+ .lounge-moon{right:18%;top:10%;width:100px}
+ .lounge-window{border-width:6px}
+ .title-overlay{background:linear-gradient(90deg,#070a14f5 0%,#070a14cc 42%,#070a1455 78%,transparent 100%),linear-gradient(0deg,#070a14 0%,transparent 26%,#05081755 100%)}
+}
