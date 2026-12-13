@@ -34,6 +34,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   let seq026ActiveUntil = 0;
   let seq026FinishTimer = null;
   let seq026HideTimer = null;
+  let seq026ThanksTimer = null;
 
   function startSeq026() {
     if (seq026Triggered) return;
@@ -53,7 +54,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         seq026ActiveUntil = 0;
         overlay.querySelector("small").textContent = "CLIP.EXE : REVENGE COMPLETED";
         overlay.classList.remove("is-pop");
-        overlay.classList.add("is-complete");
+        overlay.classList.add("is-visible", "is-complete");
         addLog("CLIP.EXE：REVENGE COMPLETED");
         seq026HideTimer = window.setTimeout(() => {
           overlay.classList.remove("is-visible", "is-complete");
@@ -70,7 +71,13 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     overlay.classList.remove("is-pop");
     // Restart the animation even when buttons are clicked rapidly.
     void overlay.offsetWidth;
-    overlay.classList.add("is-pop");
+    overlay.classList.add("is-visible", "is-pop");
+    if (seq026ThanksTimer) clearTimeout(seq026ThanksTimer);
+    seq026ThanksTimer = window.setTimeout(() => {
+      overlay.classList.remove("is-visible", "is-pop");
+      overlay.setAttribute("aria-hidden", "true");
+      seq026ThanksTimer = null;
+    }, 3000);
     if (seq026HideTimer) {
       clearTimeout(seq026HideTimer);
       seq026HideTimer = null;
