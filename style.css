@@ -308,7 +308,7 @@
 /* TITLE SCREEN / exact moonlit-lounge artwork */
 .topbar{position:absolute;top:0;left:0;right:0;z-index:12;background:linear-gradient(180deg,#070914b8,transparent);backdrop-filter:blur(8px);border:0}
 .title-screen{width:100%;max-width:none;margin:0;padding:0}
-.title-art{height:100svh;min-height:560px;border:0;background:#080b19 url("./assets/title-lounge.avif") center center/cover no-repeat;isolation:isolate}
+.title-art{height:100svh;min-height:560px;border:0;background:#080b19 url("./assets/title-lounge.webp") center center/cover no-repeat;isolation:isolate}
 .title-atmosphere,.moon,.moon-halo{display:none!important}
 .night-lounge{background:transparent!important}
 .night-lounge>*{display:none!important}
