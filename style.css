@@ -303,3 +303,34 @@
 @keyframes ebi-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
 @media(max-width:760px){.ebikatsu-mascot{right:30%;bottom:8%;width:70px;height:125px}}
 @media(prefers-reduced-motion:reduce){.ebikatsu-mascot{animation:none}}
+
+
+/* TITLE SCREEN / exact moonlit-lounge artwork */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:12;background:linear-gradient(180deg,#070914b8,transparent);backdrop-filter:blur(8px);border:0}
+.title-screen{width:100%;max-width:none;margin:0;padding:0}
+.title-art{height:100svh;min-height:560px;border:0;background:#080b19 url("./assets/title-lounge.avif") center center/cover no-repeat;isolation:isolate}
+.title-atmosphere,.moon,.moon-halo{display:none!important}
+.night-lounge{background:transparent!important}
+.night-lounge>*{display:none!important}
+.ebikatsu-mascot{display:none!important}
+.title-overlay{z-index:9;background:
+ linear-gradient(90deg,#080a14ed 0%,#080a14c7 22%,#080a146b 42%,#080a1412 68%,transparent 100%),
+ linear-gradient(0deg,#070914bd 0%,transparent 25%,transparent 82%,#05081744 100%),
+ radial-gradient(ellipse at 50% 50%,transparent 45%,#03050a45 100%)}
+.title-content{left:8.2%;top:25%;max-width:760px}
+.title-content h1{font-size:clamp(52px,7.2vw,104px);line-height:.94}
+.title-copy{color:#e0d9ef;text-shadow:0 2px 12px #080b19}
+.title-rule{background:linear-gradient(90deg,#e6c58c,#c5a4e7);box-shadow:0 0 18px #d9b8ff30}
+.title-start{background:linear-gradient(110deg,#dfbd83,#c7a5e6);box-shadow:0 12px 32px #03050a66;border:1px solid #f4d9ae88}
+.title-start:hover{filter:brightness(1.12)}
+.title-side-note{color:#d9c8f3}
+.art-coordinate,.art-index{color:#d3c9e8}
+.title-bottomline{border-color:#d8c8ed33;color:#c7bddc}
+@media(max-width:760px){
+ .title-art{min-height:640px;background-position:58% center}
+ .title-content{left:7%;right:7%;top:24%}
+ .title-content h1{font-size:clamp(43px,11vw,68px)}
+ .title-overlay{background:linear-gradient(90deg,#080a14e8,#080a1490 65%,#080a1433),linear-gradient(0deg,#070914a8,transparent 34%)}
+ .title-topline{left:18px;right:18px;top:78px;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){.title-atmosphere,.moon{animation:none!important}}
