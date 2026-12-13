@@ -11,6 +11,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   const $ = (selector) => document.querySelector(selector);
   const screens = ["#title-screen", "#lobby-screen", "#game-screen"];
+  const MAX_PLAYERS = 5;
   const roles = {
     manager: { name: "管理人", symbol: "⌂", team: "味方陣営" },
     psychic: { name: "霊能力者", symbol: "◉", team: "味方陣営" },
@@ -115,7 +116,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   function renderLobby() {
     const slots = $("#player-slots");
     $("#room-code").textContent = room ? room.code : "--------";
-    $("#player-count").textContent = room ? room.players.length + " / 4" : "0 / 4";
+    $("#player-count").textContent = room ? room.players.length + " / " + MAX_PLAYERS : "0 / 4";
     $("#leave-room").disabled = !room || busy;
     $("#start-game").disabled = true;
 
@@ -124,7 +125,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       return;
     }
 
-    slots.innerHTML = [1, 2, 3, 4].map(seat => {
+    slots.innerHTML = Array.from({ length: MAX_PLAYERS }, (_, index) => index + 1).map(seat => {
       const player = room.players.find(item => item.seat === seat);
       if (!player) {
         return '<div class="player-slot empty-player"><span class="slot-avatar">' + seat + '</span><div class="slot-info"><strong>参加待機中</strong><small>空席</small></div></div>';
@@ -138,9 +139,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }).join("");
 
     const count = room.players.length;
-    $("#lobby-message").textContent = count === 4
-      ? "4人が揃いました。役職配布とゲーム開始は次の実装段階です。"
-      : "ルームを共有できます。あと " + (4 - count) + " 人参加できます。";
+    $("#lobby-message").textContent = count === MAX_PLAYERS
+      ? "5人が揃いました。役職配布とゲーム開始は次の実装段階です。"
+      : "ルームを共有できます。あと " + (MAX_PLAYERS - count) + " 人参加できます。";
   }
 
   async function refreshPlayers() {
