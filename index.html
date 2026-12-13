@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
-  <meta name="description" content="This house is your home. 4人で豪邸の謎を追う探索ゲーム。">
+  <meta name="description" content="This house is your home. 5人で豪邸の謎を追う探索ゲーム。">
   <title>THIS HOUSE IS YOUR HOME | MULTI_BROWSER_4P_HOME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
   <header class="topbar">
     <a class="brand" href="./" aria-label="ホーム">
       <span class="brand-mark">H</span>
-      <span>MULTI<span class="brand-dim">_BROWSER</span><small>4 PLAYER EXPERIENCE</small></span>
+      <span>MULTI<span class="brand-dim">_BROWSER</span><small>5 PLAYER EXPERIENCE</small></span>
     </a>
     <div class="top-status"><span class="status-dot"></span> ONLINE LOBBY <span class="version">v0.2.0</span></div>
   </header>
@@ -29,12 +29,12 @@
         <div class="moon"></div><div class="house-shadow"></div>
         <div class="title-overlay"></div>
         <div class="title-content">
-          <p class="eyebrow">A FOUR-PLAYER SUPERNATURAL MYSTERY</p>
+          <p class="eyebrow">A FIVE-PLAYER SUPERNATURAL MYSTERY</p>
           <h1>THIS HOUSE<br><span>IS YOUR HOME.</span></h1>
           <p class="title-copy">この家で起きていることを、誰も知らない。</p>
           <div class="title-rule"></div>
           <button class="primary-btn" id="open-lobby">ゲームを始める <span>→</span></button>
-          <p class="micro-copy">4 PLAYERS · EXPLORATION · POLTERGEIST</p>
+          <p class="micro-copy">5 PLAYERS · EXPLORATION · POLTERGEIST</p>
         </div>
         <div class="art-coordinate">34°58' N / 138°23' E<br>UNKNOWN PROPERTY</div>
         <div class="art-index">FILE NO. 0001</div>
@@ -65,7 +65,7 @@
         </section>
 
         <section class="panel players-panel">
-          <div class="panel-heading"><span class="step">02</span><div><h3>参加プレイヤー</h3><p>PLAYER LIST <span id="player-count">0 / 4</span></p></div></div>
+          <div class="panel-heading"><span class="step">02</span><div><h3>参加プレイヤー</h3><p>PLAYER LIST <span id="player-count">0 / 5</span></p></div></div>
           <div class="room-code-display"><span>ROOM CODE</span><strong id="room-code">--------</strong><button id="copy-code" class="icon-btn" title="コードをコピー" aria-label="コードをコピー">▢</button></div>
           <div id="player-slots" class="player-slots">
             <div class="empty-state"><span>＋</span><p>ルームを作成すると<br>プレイヤーが表示されます。</p></div>
@@ -75,7 +75,7 @@
       </div>
       <section class="panel random-role-panel">
         <div class="panel-heading"><span class="step">03</span><div><h3>役職の割り当て</h3><p>AUTOMATIC ROLE ASSIGNMENT</p></div></div>
-        <div class="random-role-note"><span class="random-role-icon">⟳</span><div><strong>役職はゲーム開始時にランダムで決定</strong><p>4人に「管理人」「霊能力者」「巫女」「呪詛師」が1人ずつ割り当てられます。プレイヤーによる役職選択はできません。</p></div></div>
+        <div class="random-role-note"><span class="random-role-icon">⟳</span><div><strong>役職はゲーム開始時にランダムで決定</strong><p>5人に「管理人」「霊能力者」「巫女」「呪詛師」「鬼」が1人ずつ割り当てられます。プレイヤーによる役職選択はできません。</p></div></div>
         <div class="lobby-footer"><p id="lobby-message">ルームを作成して準備を始めてください。</p><button id="start-game" class="primary-btn" disabled>ゲーム開始（次段階で実装）</button></div>
       </section>
     </section>
@@ -91,7 +91,7 @@
         </section>
         <aside class="game-sidebar">
           <div class="panel my-role"><p class="eyebrow">YOUR ROLE</p><span id="my-role-symbol" class="role-symbol">⌂</span><h3 id="my-role-name">管理人</h3><span id="my-team" class="team-tag">味方陣営</span></div>
-          <div class="panel team-panel"><div class="side-heading">PLAYER STATUS <span>4 MAX</span></div><div id="game-player-list"></div></div>
+          <div class="panel team-panel"><div class="side-heading">PLAYER STATUS <span>5 MAX</span></div><div id="game-player-list"></div></div>
           <div class="panel action-panel"><div class="side-heading">ACTIONS <span>COMMAND</span></div><button class="action-btn" data-action="report">▤　異変を報告する</button><button class="action-btn" data-action="inspect">⌕　周囲を調査する</button><button class="action-btn" data-action="special">✧　役職アクション</button><button class="action-btn" data-action="notes">▧　調査記録を見る</button></div>
           <button class="danger-btn" id="leave-game">セッションを終了する</button>
         </aside>
