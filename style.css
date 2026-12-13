@@ -275,3 +275,31 @@
  .lounge-window{border-width:6px}
  .title-overlay{background:linear-gradient(90deg,#070a14f5 0%,#070a14cc 42%,#070a1455 78%,transparent 100%),linear-gradient(0deg,#070a14 0%,transparent 26%,#05081755 100%)}
 }
+
+
+/* EBIKATSU-KUN / the house's tiny resident */
+.ebikatsu-mascot{position:absolute;z-index:10;right:34%;bottom:8%;width:clamp(74px,8vw,112px);height:clamp(135px,15vw,190px);
+ filter:drop-shadow(0 12px 13px #02040caa);animation:ebi-idle 3.6s ease-in-out infinite;pointer-events:none}
+.ebi-antenna{position:absolute;z-index:4;left:43%;top:0;width:28%;height:19%;
+ background:linear-gradient(145deg,#f06a3d 0%,#c8322e 60%,#8d2528 100%);
+ clip-path:polygon(0 75%,18% 30%,42% 45%,68% 0,100% 18%,84% 58%,55% 100%,25% 88%);
+ transform:rotate(-8deg);filter:drop-shadow(0 2px 2px #0008)}
+.ebi-head{position:absolute;z-index:3;left:14%;top:12%;width:72%;height:35%;border-radius:48% 48% 43% 43%;
+ background:radial-gradient(ellipse at 35% 23%,#ffbd65 0%,#f18b36 44%,#d95c2d 100%);
+ box-shadow:inset -5px -7px 10px #9c3c2444,inset 3px 3px 7px #ffe1a355}
+.ebi-head i{position:absolute;top:43%;width:8%;height:22%;border-radius:50%;background:#17151a;box-shadow:0 1px 2px #0008}
+.ebi-head i:first-child{left:31%}.ebi-head i:last-child{right:31%}
+.ebi-body{position:absolute;z-index:2;left:20%;top:42%;width:60%;height:43%;border-radius:28% 28% 23% 23%;
+ background:linear-gradient(100deg,#d8d9d7 0%,#fff 32%,#f4f3ef 72%,#c9cbc9 100%);
+ box-shadow:inset 0 -7px 12px #aeb0ad55,inset 3px 0 7px #fff}
+.ebi-tie{position:absolute;left:38%;top:12%;width:25%;height:47%;background:#c92e43;
+ clip-path:polygon(50% 0,100% 17%,73% 100%,27% 100%,0 17%);
+ filter:drop-shadow(0 1px 1px #6e1728)}
+.ebi-tie:before{content:"";position:absolute;left:30%;top:0;width:40%;height:18%;background:#e45b68;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.ebi-hand{position:absolute;z-index:1;top:56%;width:21%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fff,#d9dbd9);box-shadow:inset -3px -3px 6px #9998}
+.ebi-hand-left{left:0}.ebi-hand-right{right:0}
+.ebi-foot{position:absolute;z-index:1;bottom:0;width:28%;height:12%;border-radius:50% 50% 35% 35%;background:linear-gradient(180deg,#85884d,#555a30);box-shadow:0 3px 4px #0008}
+.ebi-foot-left{left:22%}.ebi-foot-right{right:22%}
+@keyframes ebi-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@media(max-width:760px){.ebikatsu-mascot{right:30%;bottom:8%;width:70px;height:125px}}
+@media(prefers-reduced-motion:reduce){.ebikatsu-mascot{animation:none}}
