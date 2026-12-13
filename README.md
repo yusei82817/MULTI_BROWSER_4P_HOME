@@ -5,6 +5,11 @@
 これは、5人のプレイヤーが集い、1つの豪邸の中で起こるポルターガイストの真相を掴むゲームです。<br>
 各プレイヤーには5種類の役職が1人ずつ割り当てられます。<br>
 
+# オンラインロビーの初期設定
+Supabase Dashboard の Authentication → Sign In / Providers → Anonymous Sign-Ins を有効にしてください。<br>
+この設定が無効だと、ルーム作成・参加時の匿名ログインが拒否されます。<br>
+<a href="https://supabase.com/dashboard/project/zxxpouxrqfnvigztxdwx/auth/providers">Supabase 認証プロバイダー設定</a><br>
+
 # 味方陣営
 <h3>管理人</h3>
 他の人からの通報を受け、書類を整理し、<br>
