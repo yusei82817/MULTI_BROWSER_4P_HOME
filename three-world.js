@@ -484,6 +484,151 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   addBox(7.0, 0.28, 6.0, mat.dark, -27, 3.1, -25, true, false);
   addBox(2.0, 1.4, 0.08, mat.glass, -27, 1.65, -27.78, false, false);
 
+
+  // 3D player characters: every seat uses the same original Ebikatsu-kun mascot.
+  const characterGroups = [];
+  const characterClock = new THREE.Clock();
+  const ebiMaterials = {
+    orange: new THREE.MeshStandardMaterial({ color: 0xf28a36, roughness: 0.58 }),
+    orangeLight: new THREE.MeshStandardMaterial({ color: 0xffb45e, roughness: 0.5 }),
+    white: new THREE.MeshStandardMaterial({ color: 0xf4f3ed, roughness: 0.72 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x17151a, roughness: 0.38 }),
+    red: new THREE.MeshStandardMaterial({ color: 0xc92f45, roughness: 0.48 }),
+    redLight: new THREE.MeshStandardMaterial({ color: 0xf06b70, roughness: 0.45 }),
+    olive: new THREE.MeshStandardMaterial({ color: 0x68713b, roughness: 0.78 })
+  };
+
+  function makeEbikatsuCharacter(player, index) {
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(body);
+
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), ebiMaterials.white);
+    torso.scale.set(0.43, 0.57, 0.34);
+    torso.position.y = 0.72;
+    torso.castShadow = true;
+    torso.receiveShadow = true;
+    body.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), ebiMaterials.orange);
+    head.scale.set(0.53, 0.44, 0.46);
+    head.position.set(0, 1.43, 0);
+    head.castShadow = true;
+    body.add(head);
+
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), ebiMaterials.black);
+      eye.scale.set(0.78, 1.5, 0.55);
+      eye.position.set(side * 0.18, 1.47, 0.414);
+      body.add(eye);
+    }
+
+    // Shrimp-tail antenna, not a bow: a small curved tail silhouette above the head.
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.13, -0.08);
+    tailShape.quadraticCurveTo(-0.20, 0.10, -0.02, 0.18);
+    tailShape.lineTo(0.11, 0.27);
+    tailShape.lineTo(0.17, 0.13);
+    tailShape.lineTo(0.08, 0.08);
+    tailShape.lineTo(0.19, -0.03);
+    tailShape.lineTo(0.05, -0.12);
+    tailShape.quadraticCurveTo(-0.05, -0.17, -0.13, -0.08);
+    const tail = new THREE.Mesh(new THREE.ShapeGeometry(tailShape), ebiMaterials.red);
+    tail.position.set(0.02, 1.79, 0.015);
+    tail.rotation.z = -0.22;
+    tail.castShadow = true;
+    body.add(tail);
+
+    // The red tie is a defining part of the mascot silhouette.
+    const tieShape = new THREE.Shape();
+    tieShape.moveTo(0, 0.13);
+    tieShape.lineTo(0.105, 0.07);
+    tieShape.lineTo(0.055, -0.19);
+    tieShape.lineTo(0, -0.25);
+    tieShape.lineTo(-0.055, -0.19);
+    tieShape.lineTo(-0.105, 0.07);
+    tieShape.closePath();
+    const tie = new THREE.Mesh(new THREE.ShapeGeometry(tieShape), ebiMaterials.red);
+    tie.position.set(0, 0.99, 0.326);
+    tie.castShadow = true;
+    body.add(tie);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), ebiMaterials.redLight);
+    knot.scale.set(1, 0.8, 0.45);
+    knot.position.set(0, 1.105, 0.345);
+    body.add(knot);
+
+    for (const side of [-1, 1]) {
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 14), ebiMaterials.white);
+      hand.position.set(side * 0.58, 0.78, 0.02);
+      hand.scale.set(1, 0.95, 0.92);
+      hand.castShadow = true;
+      body.add(hand);
+
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), ebiMaterials.olive);
+      foot.scale.set(1.15, 0.52, 1.3);
+      foot.position.set(side * 0.23, 0.105, 0.04);
+      foot.castShadow = true;
+      body.add(foot);
+    }
+
+    // Small floating nameplate keeps the 3D cast identifiable without changing the mascot.
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "rgba(8, 11, 19, 0.82)";
+    ctx.fillRect(5, 5, 502, 118);
+    ctx.strokeStyle = "rgba(211, 177, 119, 0.8)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(5, 5, 502, 118);
+    ctx.fillStyle = "#f1e8d7";
+    ctx.font = "bold  thirtypx sans-serif";
+    ctx.font = "bold 30px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const label = player.is_bot ? "えびかつ君 CPU" : (player.display_name || "PLAYER");
+    ctx.fillText(label.slice(0, 18), 256, 64);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const labelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
+    labelSprite.position.set(0, 2.18, 0);
+    labelSprite.scale.set(1.55, 0.39, 1);
+    root.add(labelSprite);
+
+    const positions = [
+      [-4.0, 10.8], [-2.0, 10.8], [0, 10.8], [2.0, 10.8], [4.0, 10.8]
+    ];
+    const [x, z] = positions[index] || [0, 10.8];
+    root.position.set(x, 0, z);
+    // Face the initial first-person camera in the entrance hall.
+    root.rotation.y = Math.PI;
+    root.userData.baseY = 0;
+    root.userData.phase = index * 0.9;
+    root.userData.body = body;
+    root.userData.isBot = Boolean(player.is_bot);
+    scene.add(root);
+    characterGroups.push(root);
+    return root;
+  }
+
+  function setPlayers3D(players = []) {
+    for (const group of characterGroups) {
+      scene.remove(group);
+      group.traverse(object => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => {
+            if (material.map) material.map.dispose();
+            material.dispose();
+          });
+        }
+      });
+    }
+    characterGroups.length = 0;
+    players.slice(0, 5).forEach((player, index) => makeEbikatsuCharacter(player, index));
+  }
+
   // Destination tuple order: [x, z, cameraY, floorLevel].
   const destinations = {
     "エントランスホール": [0, 15, 1.68, 0],
@@ -567,6 +712,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.04);
+    const characterTime = characterClock.getElapsedTime();
+    for (const group of characterGroups) {
+      group.position.y = group.userData.baseY + Math.sin(characterTime * 2.1 + group.userData.phase) * 0.035;
+      group.userData.body.rotation.z = Math.sin(characterTime * 1.35 + group.userData.phase) * 0.018;
+    }
     if (active) {
       const forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
       const side = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
@@ -590,5 +740,5 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   animate();
   document.getElementById("three-loading").textContent = "FLOORPLAN LOADED · 1F / 2F / B1";
-  window.Mansion3D = { start() { active = true; resize(); }, goTo };
+  window.Mansion3D = { start() { active = true; resize(); }, goTo, setPlayers: setPlayers3D, clearPlayers() { setPlayers3D([]); } };
 })();
