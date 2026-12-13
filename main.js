@@ -23,6 +23,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   let room = null;
   let currentUser = null;
   let roomChannel = null;
+  let cpuFillTimer = null;
   let currentLocation = "エントランスホール";
   let logEntries = [];
   let startedAt = null;
@@ -137,32 +138,39 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
       const isMe = player.user_id === currentUser?.id;
       const isHost = player.user_id === room.hostUserId;
+      const playerLabel = player.is_bot
+        ? ' <small>(CPU)</small>'
+        : (isMe ? ' <small>(あなた)</small>' : '');
       return '<div class="player-slot"><span class="slot-avatar">' + seat + '</span><div class="slot-info"><strong>' +
-        escapeHTML(player.display_name) + (isMe ? ' <small>(あなた)</small>' : '') +
-        '</strong><small>' + (isHost ? "HOST · " : "") + "参加中</small></div>" +
+        escapeHTML(player.display_name) + playerLabel +
+        '</strong><small>' + (isHost ? "HOST · " : "") + (player.is_bot ? "CPU" : "参加中") + "</small></div>" +
         (isHost ? '<span class="slot-host">HOST</span>' : '') + '</div>';
     }).join("");
 
     if (!preserveMessage) {
       const count = room.players.length;
+      const cpuCount = room.players.filter(player => player.is_bot).length;
       $("#lobby-message").textContent = count === MAX_PLAYERS
-        ? "5人が揃いました。ゲーム開始機能は現在準備中です。"
-        : "待機室を作成しました。コードを共有してください。あと " + (MAX_PLAYERS - count) + " 人参加できます。";
+        ? "5人分が揃いました。" + (cpuCount ? "CPU " + cpuCount + "人を含みます。" : "") + "ゲーム開始機能は現在準備中です。"
+        : "待機室を作成しました。コードを共有してください。あと " + (MAX_PLAYERS - count) + " 人参加できます。10分経過時に空席をCPUで補充します。";
     }
   }
 
   async function refreshPlayers() {
     if (!room) return;
     const roomId = room.id;
-    const { data, error } = await supabase
-      .from("room_presence")
-      .select("user_id, display_name, seat")
-      .eq("room_id", roomId)
-      .order("seat", { ascending: true });
+    const [humanResult, botResult] = await Promise.all([
+      supabase.from("room_presence").select("user_id, display_name, seat").eq("room_id", roomId),
+      supabase.from("room_bots").select("display_name, seat").eq("room_id", roomId)
+    ]);
 
-    if (error) throw error;
+    if (humanResult.error) throw humanResult.error;
+    if (botResult.error) throw botResult.error;
     if (!room || room.id !== roomId) return;
-    room.players = data || [];
+    room.players = [
+      ...(humanResult.data || []),
+      ...(botResult.data || []).map(bot => ({ ...bot, user_id: null, is_bot: true }))
+    ].sort((a, b) => a.seat - b.seat);
     renderLobby(true);
 
     const { data: ownMembership, error: membershipError } = await supabase
@@ -181,7 +189,31 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
   }
 
+  function scheduleCpuFill(roomId, createdAt) {
+    if (cpuFillTimer) window.clearTimeout(cpuFillTimer);
+    const elapsed = Date.now() - new Date(createdAt).getTime();
+    const waitMs = Math.max(0, 10 * 60 * 1000 - elapsed);
+    cpuFillTimer = window.setTimeout(async () => {
+      cpuFillTimer = null;
+      if (!room || room.id !== roomId) return;
+      try {
+        const { data, error } = await supabase.rpc("fill_room_with_bots", { p_room_id: roomId });
+        if (error) throw error;
+        await refreshPlayers();
+        if (data > 0) {
+          $("#lobby-message").textContent = "待機開始から10分が経過したため、空席にCPUを " + data + " 人追加しました。";
+        }
+      } catch (error) {
+        $("#lobby-message").textContent = "CPUの追加に失敗しました: " + error.message;
+      }
+    }, waitMs);
+  }
+
   async function clearRoomChannel() {
+    if (cpuFillTimer) {
+      window.clearTimeout(cpuFillTimer);
+      cpuFillTimer = null;
+    }
     if (!roomChannel) return;
     const channel = roomChannel;
     roomChannel = null;
@@ -193,6 +225,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     if (!room) return;
 
     const roomId = room.id;
+    if (room.createdAt) scheduleCpuFill(roomId, room.createdAt);
     roomChannel = supabase
       .channel("mb4ph-room-" + roomId)
       .on("postgres_changes", {
@@ -203,6 +236,16 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }, () => {
         refreshPlayers().catch(error => {
           $("#lobby-message").textContent = "参加者の更新に失敗しました: " + error.message;
+        });
+      })
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "room_bots",
+        filter: "room_id=eq." + roomId
+      }, () => {
+        refreshPlayers().catch(error => {
+          $("#lobby-message").textContent = "CPU参加者の更新に失敗しました: " + error.message;
         });
       })
       .subscribe((status) => {
@@ -243,8 +286,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         id: created.room_id,
         code: created.room_code,
         hostUserId: created.host_user_id,
+        createdAt: null,
         players: [{ user_id: currentUser.id, display_name: name, seat: created.seat }]
       };
+      const { data: roomMeta, error: roomMetaError } = await supabase
+        .from("game_rooms").select("created_at").eq("id", room.id).single();
+      if (!roomMetaError) room.createdAt = roomMeta.created_at;
       renderLobby();
       await subscribeRoom();
       $("#auth-settings-link").hidden = true;
@@ -283,8 +330,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         id: joined.room_id,
         code: joined.room_code,
         hostUserId: joined.host_user_id,
+        createdAt: null,
         players: [{ user_id: currentUser.id, display_name: name, seat: joined.seat }]
       };
+      const { data: roomMeta, error: roomMetaError } = await supabase
+        .from("game_rooms").select("created_at").eq("id", room.id).single();
+      if (!roomMetaError) room.createdAt = roomMeta.created_at;
       renderLobby();
       await subscribeRoom();
       $("#auth-settings-link").hidden = true;
