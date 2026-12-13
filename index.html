@@ -56,12 +56,15 @@
           <label class="field-label" for="player-name">プレイヤー名</label>
           <input id="player-name" class="text-input" maxlength="16" placeholder="名前を入力" value="Player 1">
           <div class="room-actions">
-            <button class="primary-btn full" id="create-room">ルームを作成する <span>＋</span></button>
+            <button class="primary-btn full" id="quick-match">クイックマッチ <span>⚡</span></button>
+            <p class="match-description">公開待機室を自動検索し、空席がなければ新しいルームを作成します。</p>
             <div class="or-line"><span>OR</span></div>
-            <label class="field-label" for="room-code-input">ルームコード</label>
+            <button class="secondary-btn full" id="create-room">プライベートマッチを作成 <span>＋</span></button>
+            <p class="match-description">専用コードを知り合いに共有して参加してもらいます。</p>
+            <label class="field-label" for="room-code-input">プライベートルームコード</label>
             <div class="join-row"><input id="room-code-input" class="text-input mono" maxlength="8" placeholder="例: A7K2P9QX"><button class="secondary-btn" id="join-room">参加</button></div>
           </div>
-          <div class="notice"><span class="notice-icon">i</span><p>オンラインロビー接続。ルームコードを共有すると、別端末から参加できます。</p></div>
+          <div class="notice"><span class="notice-icon">i</span><p>クイックマッチは自動参加、プライベートマッチはコードを共有して参加します。</p></div>
         </section>
 
         <section class="panel players-panel">
