@@ -34,3 +34,7 @@ Supabase Dashboard の Authentication → Sign In / Providers → Anonymous Sign
 
 <h3>鬼</h3>
 敵陣営。役職能力の詳細は調整中。
+
+
+# CPU補充
+ルーム作成から10分経過しても5人揃わない場合、空席をCPU参加者で補充します。CPU枠はDBに保存され、同じルームの参加者へリアルタイム同期されます。待機中であれば、CPU枠は後から参加した人間プレイヤーに置き換わります。なお、CPUのゲーム内AI行動とゲーム開始処理は未実装です。
