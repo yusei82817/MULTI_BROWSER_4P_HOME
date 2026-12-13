@@ -595,7 +595,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     root.add(labelSprite);
 
     const positions = [
-      [-4.0, 10.8], [-2.0, 10.8], [0, 10.8], [2.0, 10.8], [4.0, 10.8]
+      [-3.2, 12.4], [-1.6, 12.4], [0, 12.4], [1.6, 12.4], [3.2, 12.4]
     ];
     const [x, z] = positions[index] || [0, 10.8];
     root.position.set(x, 0, z);
