@@ -113,15 +113,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     return currentUser;
   }
 
-  function renderLobby() {
+  function renderLobby(preserveMessage = false) {
     const slots = $("#player-slots");
     $("#room-code").textContent = room ? room.code : "--------";
     $("#player-count").textContent = room ? room.players.length + " / " + MAX_PLAYERS : "0 / " + MAX_PLAYERS;
     $("#leave-room").disabled = !room || busy;
+    $("#create-room").disabled = busy || Boolean(room);
+    $("#join-room").disabled = busy || Boolean(room);
+    $("#player-name").disabled = busy || Boolean(room);
     $("#start-game").disabled = true;
 
     if (!room) {
       slots.innerHTML = '<div class="empty-state"><span>＋</span><p>ルームを作成するか<br>コードで参加してください。</p></div>';
+      if (!preserveMessage) $("#lobby-message").textContent = "ルームを作成して準備を始めてください。";
       return;
     }
 
@@ -138,10 +142,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         (isHost ? '<span class="slot-host">HOST</span>' : '') + '</div>';
     }).join("");
 
-    const count = room.players.length;
-    $("#lobby-message").textContent = count === MAX_PLAYERS
-      ? "5人が揃いました。役職配布とゲーム開始は次の実装段階です。"
-      : "ルームを共有できます。あと " + (MAX_PLAYERS - count) + " 人参加できます。";
+    if (!preserveMessage) {
+      const count = room.players.length;
+      $("#lobby-message").textContent = count === MAX_PLAYERS
+        ? "5人が揃いました。ゲーム開始機能は現在準備中です。"
+        : "待機室を作成しました。コードを共有してください。あと " + (MAX_PLAYERS - count) + " 人参加できます。";
+    }
   }
 
   async function refreshPlayers() {
@@ -156,7 +162,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     if (error) throw error;
     if (!room || room.id !== roomId) return;
     room.players = data || [];
-    renderLobby();
+    renderLobby(true);
 
     const { data: ownMembership, error: membershipError } = await supabase
       .from("room_members")
@@ -221,7 +227,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   }
 
   async function createRoom() {
-    if (busy) return;
+    if (busy || room) return;
+    $("#auth-settings-link").hidden = true;
     setBusy(true);
     try {
       await ensureAuth();
@@ -239,17 +246,20 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       };
       renderLobby();
       await subscribeRoom();
-      $("#lobby-message").textContent = "ルームを作成しました。コードを別端末の参加者へ共有してください。";
+      $("#auth-settings-link").hidden = true;
+      $("#lobby-message").textContent = "待機室を作成しました。ルームコードを別端末の参加者へ共有してください。";
     } catch (error) {
-      $("#lobby-message").textContent = "ルームを作成できません: " + error.message;
+      const message = error?.message || String(error);
+      $("#lobby-message").textContent = "ルームを作成できません: " + message;
+      $("#auth-settings-link").hidden = !/anonymous sign-ins are disabled|匿名ログインが無効/i.test(message);
     } finally {
       setBusy(false);
-      renderLobby();
     }
   }
 
   async function joinRoom() {
-    if (busy) return;
+    if (busy || room) return;
+    $("#auth-settings-link").hidden = true;
     const code = $("#room-code-input").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{8}$/.test(code)) {
       $("#lobby-message").textContent = "ルームコードは8文字で入力してください。";
@@ -276,12 +286,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       };
       renderLobby();
       await subscribeRoom();
-      $("#lobby-message").textContent = "ルームに参加しました。参加者一覧を同期しています。";
+      $("#auth-settings-link").hidden = true;
+      $("#lobby-message").textContent = "待機室に参加しました。参加者一覧を同期しています。";
     } catch (error) {
-      $("#lobby-message").textContent = "ルームに参加できません: " + error.message;
+      const message = error?.message || String(error);
+      $("#lobby-message").textContent = "ルームに参加できません: " + message;
+      $("#auth-settings-link").hidden = !/anonymous sign-ins are disabled|匿名ログインが無効/i.test(message);
     } finally {
       setBusy(false);
-      renderLobby();
     }
   }
 
@@ -321,7 +333,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       $("#lobby-message").textContent = "退出できません: " + error.message;
     } finally {
       setBusy(false);
-      renderLobby();
     }
   });
   $("#start-game").addEventListener("click", startGame);
