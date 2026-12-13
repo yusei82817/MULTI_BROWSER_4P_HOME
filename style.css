@@ -28,3 +28,90 @@
 .match-description{margin:8px 0 14px;color:#858fa1;font-size:10px;line-height:1.7}.room-actions #create-room{justify-content:space-between}
 
 .cpu-match-btn{margin-top:18px}
+
+
+/* TITLE SCREEN / cinematic mansion edition */
+.topbar{background:rgba(7,9,15,.82);backdrop-filter:blur(18px);border-bottom-color:#d4ad7220}
+.title-screen{width:100%;max-width:none;margin:0;padding:16px 3.2vw 34px}
+.title-art{height:min(790px,calc(100svh - 145px));min-height:590px;border:1px solid #d4ad7228;background:
+  radial-gradient(ellipse at 76% 38%,#343744 0%,#1a1d28 27%,transparent 58%),
+  linear-gradient(115deg,#080a11 0%,#0b0e17 45%,#10131d 100%);isolation:isolate}
+.title-atmosphere{position:absolute;inset:0;z-index:0;background:
+  radial-gradient(ellipse at 77% 44%,#d7c59a12 0%,transparent 34%),
+  linear-gradient(180deg,#080a1199 0%,transparent 30%,#070910b8 100%),
+  repeating-linear-gradient(90deg,transparent 0 8.3%,#d4ad7208 8.35% 8.42%,transparent 8.5% 16.6%);
+  animation:atmosphere-drift 24s ease-in-out infinite alternate}
+.moon{width:clamp(150px,19vw,270px);height:clamp(150px,19vw,270px);right:17%;top:9%;opacity:.88;
+  background:radial-gradient(circle at 38% 34%,#e5e0d0 0%,#c7c2b2 48%,#8e8b85 100%);
+  box-shadow:0 0 35px #d9d1bb30,0 0 110px #c7b99528,0 0 220px #c7b99512;animation:moon-breathe 9s ease-in-out infinite alternate}
+.moon-halo{position:absolute;z-index:0;width:clamp(210px,26vw,360px);height:clamp(210px,26vw,360px);right:calc(17% - 45px);top:calc(9% - 45px);border:1px solid #d4c6a51a;border-radius:50%;box-shadow:0 0 0 22px #d4c6a506,0 0 0 48px #d4c6a504}
+.house-shadow{z-index:1;right:0;width:67%;height:72%;background:linear-gradient(90deg,#090b12 0%,#171923 35%,#0c0e16 100%);
+  clip-path:polygon(0 38%,13% 38%,13% 22%,39% 0,65% 22%,65% 33%,100% 33%,100% 100%,0 100%);
+  filter:drop-shadow(0 0 38px #000)}
+.house-shadow:after{inset:30% 5% 0;background:
+  linear-gradient(90deg,transparent 0 10%,#d2b77a12 10.2% 10.6%,transparent 10.8% 28%,#d2b77a0c 28.2% 28.6%,transparent 28.8% 48%,#d2b77a10 48.2% 48.6%,transparent 48.8% 68%,#d2b77a0c 68.2% 68.6%,transparent 68.8%),
+  repeating-linear-gradient(90deg,transparent 0 17%,#bda47714 17.15% 17.5%,transparent 17.65% 34%)}
+.house-foreground{position:absolute;z-index:2;right:4%;bottom:-1px;width:48%;height:38%;background:linear-gradient(90deg,#080a11,#10131c 48%,#080a11);
+  clip-path:polygon(0 18%,14% 18%,14% 0,86% 0,86% 18%,100% 18%,100% 100%,0 100%);
+  border-top:1px solid #c9aa7130;filter:drop-shadow(0 -10px 35px #000)}
+.title-overlay{z-index:3;background:
+  linear-gradient(90deg,#080a11 0%,#080a11f2 27%,#080a11b8 49%,transparent 83%),
+  linear-gradient(0deg,#070910 0%,transparent 26%,transparent 78%,#07091045 100%),
+  radial-gradient(ellipse at 50% 50%,transparent 35%,#03050ab0 100%)}
+.title-topline{position:absolute;z-index:4;top:28px;left:34px;right:34px;display:flex;justify-content:space-between;color:#8f8a7c;font:9px "DM Mono",monospace;letter-spacing:.2em}
+.title-content{z-index:5;left:8.2%;top:21%;max-width:760px}
+.title-content .eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.25em;margin-bottom:27px}
+.eyebrow-mark{width:26px;height:1px;background:var(--accent);box-shadow:0 0 10px #d4ad72a0}
+.title-content h1{display:flex;flex-direction:column;gap:2px;font:500 clamp(54px,8.5vw,116px)/.91 Georgia,"Times New Roman",serif;letter-spacing:-.055em;text-shadow:0 8px 35px #0009}
+.title-line-main{color:#f1f0ed}
+.title-line-sub{color:#c8bda6;font-size:.82em;letter-spacing:-.045em}
+.title-copy{font-size:13px;color:#c0bfbd;letter-spacing:.16em;margin:34px 0 0}
+.title-rule{width:100px;height:1px;background:#d4ad7245;margin:30px 0 24px;position:relative}
+.title-rule span{display:block;width:38px;height:1px;background:var(--accent);box-shadow:0 0 12px #d4ad72}
+.title-start{min-width:220px;min-height:58px;padding:0 20px 0 23px;display:inline-flex;align-items:center;justify-content:space-between;gap:38px;
+  background:linear-gradient(110deg,#d9b77e,#c7a36a);box-shadow:0 8px 35px #0005,0 0 0 1px #f1d8a344 inset;
+  font-size:12px;letter-spacing:.12em;position:relative;overflow:hidden}
+.title-start:before{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent 25%,#fff6 50%,transparent 75%);transition:transform .65s}
+.title-start:hover:before{transform:translateX(120%)}
+.title-start:hover{background:linear-gradient(110deg,#f0d09a,#d6b27b);transform:translateY(-3px);box-shadow:0 14px 42px #0008,0 0 28px #d4ad7230}
+.title-start .start-label,.title-start .start-arrow{position:relative;z-index:1}
+.title-start .start-arrow{font:22px Georgia;margin:0;transition:transform .2s}
+.title-start:hover .start-arrow{transform:translate(3px,-3px)}
+.title-content .micro-copy{display:flex;align-items:center;gap:12px;margin-top:25px;color:#858897;font-size:8px;letter-spacing:.22em}
+.title-content .micro-copy i{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.8}
+.title-side-note{position:absolute;z-index:4;right:26px;top:53%;writing-mode:vertical-rl;color:#9d947f88;font:8px "DM Mono",monospace;letter-spacing:.28em}
+.art-coordinate,.art-index{z-index:5;bottom:26px;color:#a4a1a0;font-size:9px;letter-spacing:.16em}
+.art-coordinate{right:34px;text-align:right}
+.art-coordinate span{color:#6f7480}
+.art-index{left:34px;display:flex;align-items:center;gap:9px}
+.index-cross{color:var(--accent);font-size:14px}
+.title-bottomline{position:absolute;z-index:4;left:34px;right:34px;bottom:15px;display:flex;align-items:center;gap:16px;color:#777b86;font:8px "DM Mono",monospace;letter-spacing:.24em}
+.title-bottomline span:first-child{height:1px;width:34px;background:#d4ad72aa}
+.title-bottomline span:last-child{display:none}
+.title-bottom{padding:16px 4px;color:#727887}
+@keyframes moon-breathe{from{transform:scale(.985);filter:brightness(.96)}to{transform:scale(1.015);filter:brightness(1.06)}}
+@keyframes atmosphere-drift{from{transform:translateX(-.3%);opacity:.7}to{transform:translateX(.3%);opacity:1}}
+@media(max-width:760px){
+  .title-screen{padding:10px 12px 26px}
+  .title-art{height:calc(100svh - 118px);min-height:600px}
+  .title-content{left:7%;right:6%;top:24%}
+  .title-content h1{font-size:clamp(46px,10vw,76px)}
+  .title-copy{font-size:11px;letter-spacing:.08em}
+  .moon{right:9%;top:12%;width:145px;height:145px}
+  .moon-halo{right:calc(9% - 28px);top:calc(12% - 28px);width:200px;height:200px}
+  .house-shadow{width:95%;height:62%}
+  .house-foreground{width:68%;height:30%}
+  .title-side-note{display:none}
+  .title-topline{left:16px;right:16px;top:18px;font-size:7px}
+  .art-index{left:16px;bottom:22px}
+  .art-coordinate{right:16px;bottom:22px;font-size:7px}
+  .title-bottomline{display:none}
+}
+@media(max-width:430px){
+  .title-content{top:27%}
+  .title-content .eyebrow{font-size:8px;letter-spacing:.15em}
+  .title-content h1{font-size:clamp(42px,11vw,58px)}
+  .title-start{min-width:190px;min-height:54px}
+  .title-content .micro-copy{font-size:7px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.moon,.title-atmosphere{animation:none}}
